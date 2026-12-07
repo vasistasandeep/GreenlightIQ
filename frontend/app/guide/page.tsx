@@ -4,20 +4,22 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 
 import { TopNav } from "@/components/layout/top-nav";
+import { DECKS, deckHref, type DeckInfo } from "./presentations";
 
 /**
  * In-portal "How It Works" guide (`/guide`) - tabbed reference.
  *
- * Tabs: Overview | Guardrails | Worked Examples | Glossary. The Examples tab
+ * Tabs: Overview | Presentations | Features | Guardrails | Calculations | Worked Examples | Glossary. The Examples tab
  * walks three real titles (one per verdict) end to end with the actual numbers
  * the engine produces, so a first-time reader can see exactly how a verdict is
  * reached. Client component for the tab interaction; all content is static.
  */
 
-type TabId = "overview" | "features" | "guardrails" | "calculations" | "examples" | "glossary";
+type TabId = "overview" | "presentations" | "features" | "guardrails" | "calculations" | "examples" | "glossary";
 
 const TABS: { id: TabId; label: string }[] = [
   { id: "overview", label: "Overview" },
+  { id: "presentations", label: "Presentations" },
   { id: "features", label: "Features & How-To" },
   { id: "guardrails", label: "The 4 Guardrails" },
   { id: "calculations", label: "How Numbers Are Calculated" },
@@ -249,7 +251,7 @@ const GLOSSARY: GlossaryGroup[] = [
       { term: "Talent Pedigree", def: "A 0-10 score of cast/creator strength. Higher pedigree raises modeled value and recovers cost sooner." },
       { term: "License (months) / License Duration", def: "How long the content is licensed for. Bounds the windowing rules and the milestone schedule." },
       { term: "Exclusive SVOD", def: "Whether the license is exclusive (only this platform) vs non-exclusive. Exclusive windows command a premium value." },
-      { term: "Quick Presets", def: "One-click sample titles (Bengaluru, Apex Horizon, Vintage Reruns) that fill the form so you can run a valuation instantly." },
+      { term: "Quick Presets", def: "One-click sample titles (five: Bengaluru S1, Bengaluru S2 sequel, Apex Horizon, Mythic Realms, Vintage Reruns) that fill the whole form, including the Advanced drivers, so you can run a valuation instantly." },
       { term: "Production Scale Metric", def: "A 0-10 measure of production ambition/budget scale, derived during feature extraction." },
     ],
   },
@@ -1503,6 +1505,95 @@ function GlossaryTab() {
 }
 
 // --------------------------------------------------------------------------- //
+// Presentations tab
+// --------------------------------------------------------------------------- //
+const deckBtn =
+  "inline-flex items-center justify-center rounded-md px-3.5 py-2 text-sm font-semibold transition-colors";
+
+function PresentationsTab() {
+  const [playing, setPlaying] = useState<DeckInfo | null>(null);
+  const playerRef = useRef<HTMLDivElement>(null);
+
+  // Bring the player into view when a deck is opened inline.
+  useEffect(() => {
+    if (playing) {
+      playerRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  }, [playing]);
+
+  return (
+    <div className="space-y-6">
+      <p className="max-w-2xl text-sm text-slate-400">
+        Two interactive decks that walk through the product. Play one right here,
+        or open it full screen to present. Inside a deck use the arrow keys, click
+        the left or right side, or swipe; press F for full screen.
+      </p>
+
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+        {DECKS.map((d) => {
+          const isPlaying = playing?.id === d.id;
+          return (
+            <div
+              key={d.id}
+              data-deck={d.id}
+              className="flex flex-col rounded-xl border border-slate-800 bg-slate-900/60 p-5"
+            >
+              <span className="text-xs font-semibold uppercase tracking-wide text-emerald-400">
+                {d.audience}
+              </span>
+              <h3 className="mt-1 text-lg font-semibold text-slate-100">{d.title}</h3>
+              <p className="mt-1 text-xs text-slate-500">
+                {d.slides} slides &middot; {d.length}
+              </p>
+              <p className="mt-3 flex-1 text-sm text-slate-300">{d.blurb}</p>
+              <div className="mt-4 flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  aria-expanded={isPlaying}
+                  onClick={() => setPlaying(isPlaying ? null : d)}
+                  className={`${deckBtn} bg-emerald-500 text-emerald-950 hover:bg-emerald-400`}
+                >
+                  {isPlaying ? "Close preview" : "Play here"}
+                </button>
+                <a
+                  href={deckHref(d)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={`${deckBtn} border border-slate-700 text-slate-200 hover:bg-slate-800`}
+                >
+                  Open full screen
+                </a>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+
+      {playing ? (
+        <div
+          ref={playerRef}
+          className="overflow-hidden rounded-xl border border-slate-800 bg-slate-950"
+        >
+          <iframe
+            key={playing.id}
+            title={`${playing.title} (presentation)`}
+            src={deckHref(playing)}
+            allow="fullscreen"
+            allowFullScreen
+            className="block h-[70vh] min-h-[420px] w-full"
+          />
+        </div>
+      ) : null}
+
+      <p className="text-xs text-slate-500">
+        Figures in the decks come from the demo&apos;s sample slate, not production
+        data. They match what a freshly started demo shows on the dashboard.
+      </p>
+    </div>
+  );
+}
+
+// --------------------------------------------------------------------------- //
 // Page
 // --------------------------------------------------------------------------- //
 export default function GuidePage() {
@@ -1583,6 +1674,7 @@ export default function GuidePage() {
 
         <div role="tabpanel">
           {tab === "overview" ? <OverviewTab /> : null}
+          {tab === "presentations" ? <PresentationsTab /> : null}
           {tab === "features" ? <FeaturesTab /> : null}
           {tab === "guardrails" ? <GuardrailsTab /> : null}
           {tab === "calculations" ? <CalculationsTab /> : null}

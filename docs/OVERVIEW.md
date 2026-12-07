@@ -92,15 +92,16 @@ comparison.
 
 | Dimension | Status |
 |---|---|
-| Backend tests (pytest + Hypothesis property tests) | 167 passing |
-| Frontend tests (Vitest + RTL) | 98 passing |
-| Deployment smoke test (full Docker stack + /health) | 5 passing |
-| Formal correctness properties on the financial core | 40, 100+ cases each |
-| CI (backend + frontend + Docker smoke on every push) | GitHub Actions |
+| Backend tests (pytest) | 847, all passing in CI |
+| of which property-based (Hypothesis) | 157 |
+| Frontend tests (Vitest + React Testing Library) | 245 across 33 files, all passing |
+| Deployment smoke test (full Docker stack + /health) | 5 tests, plus a CI job that boots the stack |
+| CI (backend + frontend + Docker smoke on every push) | GitHub Actions, 3 jobs |
 
-40 property-based tests exhaustively exercise the financial math; integration
-tests run against a real PostgreSQL + pgvector; a smoke test proves the whole
-stack boots healthy.
+157 property-based tests exercise the financial math and the driver logic across
+generated inputs; integration tests run against a real PostgreSQL + pgvector; a
+smoke test proves the whole stack boots healthy. Counts are measured from the test
+suites, not estimated.
 
 ## Run it
 

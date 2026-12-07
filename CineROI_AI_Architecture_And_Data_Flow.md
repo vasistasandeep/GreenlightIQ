@@ -340,7 +340,7 @@ Three design choices that matter to a non-technical reader:
   churn figure within 0.05% of the 1.5% line raises a borderline note (it never silently
   changes the verdict).
 
-The coefficients are **illustrative**, tuned so the five demo titles keep their verdicts;
+The coefficients are **illustrative**, tuned so the five canonical demo titles keep their verdicts;
 they are not fitted to real subscriber data. Exact weights and worked examples live in the
 Calculations Reference.
 
@@ -614,7 +614,7 @@ verdict rule remain unchanged.
 With every flag off - the shipped state - the flag-gated provider short-circuits before any
 driver runs and returns the inputs untouched, so inputs, per-driver breakdown, explanation,
 and verdict are **byte-identical** to 7d (a demo-invariance guard test pins this across the
-five seeded titles). A log-space assembler (`driver_assembly.py`) composes the enabled drivers
+five canonical seeded titles). A log-space assembler (`driver_assembly.py`) composes the enabled drivers
 into a conserving, signed per-driver breakdown, and each driver''s illustrative coefficients
 ride in `model_versions.guardrail_params` alongside the churn / content-eval blocks. Migration
 `0005` adds the nine neutral-default driver columns to `titles`; the coefficients are

@@ -185,12 +185,19 @@ PostgreSQL 16 + pgvector instance (via Docker/testcontainers or
 
 ## Documentation & demo deck
 
-- **Interactive overview deck**: a self-contained 13-slide HTML presentation
-  (`presentation/index.html`) that walks anyone through the product, including a
-  draggable live verdict demo. Published at
-  <https://vasistasandeep.github.io/GreenlightIQ> (push to `main`
-  to update). It uses illustrative sample data, not production figures; see
-  `presentation/SPEAKER_NOTES.md` for controls and the live-portal link setup.
+- **Presentation decks**: two self-contained HTML decks, both using the demo's
+  sample data rather than production figures.
+  - `presentation/index.html`: the short pitch (13 slides), including a draggable
+    live verdict demo. <https://vasistasandeep.github.io/GreenlightIQ/presentation/>
+  - `presentation/capabilities.html`: the full capabilities tour (21 slides) with
+    real product screenshots.
+    <https://vasistasandeep.github.io/GreenlightIQ/presentation/capabilities.html>
+
+  Both are also playable inside the app under **How It Works > Presentations**
+  (served from `frontend/public/presentations/`; run `npm run sync:presentations`
+  in `frontend/` after editing a deck, a test fails if the copies drift). Push to
+  `main` to update the published pages. See `presentation/SPEAKER_NOTES.md` for
+  controls and the live-portal link setup.
 - **Knowledge base**: `CineROI_AI_Complete_Knowledge_Base.md` (full reference).
 - **Architecture & data flow**: `CineROI_AI_Architecture_And_Data_Flow.md`.
 - **Calculations reference**: `CineROI_AI_Calculations_Reference.md` (every

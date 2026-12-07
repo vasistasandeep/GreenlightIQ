@@ -46,6 +46,7 @@
   .logo .mark{width:26px;height:26px;border-radius:7px;background:linear-gradient(135deg,var(--emerald),var(--emerald-deep));display:inline-flex;align-items:center;justify-content:center;color:#052e1b}
   .progress{position:fixed;top:0;left:0;height:3px;background:var(--emerald);transition:width .3s;z-index:50}
   .hint{position:fixed;bottom:.8rem;right:1.1rem;color:var(--faint);font-size:.7rem;z-index:40}
+  @media(max-width:1100px){.hint{display:none}}
   /* ===== persistent navigation bar ===== */
   .slide{padding-bottom:9vh}            /* reserve room so content never sits under the nav */
   .navbar{position:fixed;left:50%;bottom:1.5vh;transform:translateX(-50%);z-index:60;
@@ -64,7 +65,7 @@
     transition:background .2s,transform .2s}
   .ndot:hover{background:#64748b;transform:scale(1.25)}
   .ndot.on{background:var(--emerald);box-shadow:0 0 10px rgba(52,211,153,.8);transform:scale(1.25)}
-  .ncount{color:var(--faint);font:700 .78rem/1 ui-monospace,monospace;padding:0 .5rem;min-width:46px;text-align:center}
+  .ncount{white-space:nowrap;color:var(--faint);font:700 .78rem/1 ui-monospace,monospace;padding:0 .5rem;min-width:46px;text-align:center}
   .nsep{width:1px;height:20px;background:var(--line)}
   @media(max-width:620px){.ndots{display:none}}
   .center{text-align:center;align-items:center}
@@ -303,7 +304,7 @@
 <!-- 1 TITLE -->
 <section class="slide active center">
   <div class="logo" style="font-size:1.1rem;margin-bottom:1.8rem"><span class="mark">&#9650;</span> CineROI<span class="em">&nbsp;AI</span></div>
-  <h1>Buy it, haggle, or walk away?<br/><span class="em">Answered in seconds, with the receipts.</span></h1>
+  <h1>Buy it, haggle, or walk away? <br/><span class="em">Answered in seconds, with the receipts.</span></h1>
   <p class="lede" style="margin-left:auto;margin-right:auto">A decision engine for content deals. In two slides you&rsquo;ll run a verdict yourself in this demo and watch it flip as you change the price.</p>
 </section>
 
@@ -461,7 +462,7 @@
 
 <!-- 11 CLOSE --><section class="slide center">
   <div class="logo" style="font-size:1rem;margin-bottom:1.4rem"><span class="mark">&#9650;</span> CineROI<span class="em">&nbsp;AI</span></div>
-  <h1>Buy, haggle, or walk away,<br/><span class="em">with the numbers to back it up.</span></h1>
+  <h1>Buy, haggle, or walk away, <br/><span class="em">with the numbers to back it up.</span></h1>
   <p class="lede" style="margin-left:auto;margin-right:auto">Faster decisions. Defensible every time. Honest by design.</p>
   <div class="closetags"><span class="tagline">Credit check for content deals</span><span class="dot">&middot;</span><span class="tagline">Deterministic &middot; Explainable &middot; Auditable</span></div>
   <p style="margin-top:1.4rem;font-size:.9rem;color:var(--faint)">Want the full walkthrough? See the <a href="capabilities.html" style="color:var(--emerald);font-weight:600;text-decoration:none">complete capabilities tour &rsaquo;</a></p>
@@ -492,8 +493,10 @@
   (function(){
     const a=document.getElementById('portalLink');
     const u=document.getElementById('portalUrl');
-    const url=(PORTAL_URL||'').trim();
-    const temporary=/ngrok|trycloudflare|localhost|127\.0\.0\.1/i.test(url);
+    const IN_APP=new URLSearchParams(location.search).has('app');
+    if(IN_APP){ document.querySelectorAll('a[href$=".html"]').forEach(function(x){ x.setAttribute('href', x.getAttribute('href')+'?app=1'); }); }
+    const url=IN_APP ? location.origin+'/dashboard' : (PORTAL_URL||'').trim();
+    const temporary=!IN_APP && /ngrok|trycloudflare|localhost|127\.0\.0\.1/i.test(url);
     if(!url){
       // no live endpoint configured for this copy
       if(a){ a.removeAttribute('href'); a.setAttribute('aria-disabled','true'); a.classList.add('disabled');
@@ -502,6 +505,7 @@
       return;
     }
     if(a){ a.href=url; }
+    if(IN_APP){ const pt=a&&a.querySelector('.ptext'); if(pt){pt.textContent='Open the dashboard';} if(u){u.textContent='';} return; }
     if(u){ u.innerHTML = '<span class="u">'+url+'</span>' + (temporary ? '<span class="disc">Live demo link. Only works while a demo is running; it may be offline later. If a browser warning appears, tap \u201cVisit Site\u201d to continue.</span>' : ''); }
   })();
   let i=0;

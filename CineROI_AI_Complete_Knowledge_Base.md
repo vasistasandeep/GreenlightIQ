@@ -122,7 +122,7 @@ all four to earn a straight GREENLIGHT. Every monetary amount is converted to US
   each contribution explained point-by-point - then caps the result between 0.10% and 5.00%.
   If a buyer **supplies** a known churn figure directly, that value is used exactly and the
   model step is skipped.
-- **Illustrative, not fitted:** the model's coefficients are tuned to the five demo titles for
+- **Illustrative, not fitted:** the model's coefficients are tuned to the five canonical demo titles for
   a coherent showcase; they are not fitted to real subscriber-outcome data.
 - **Borderline flag:** when the number lands right on the line (within 0.05% of 1.5%, i.e. in
   the 1.45%-1.55% band), the scorecard shows an amber "Borderline Sensitivity" note so a
@@ -228,8 +228,9 @@ and bounds see **CineROI_AI_Calculations_Reference.md** Section 16.
 
 ## 4. Worked Examples With Real Numbers (The Seeded Demo Titles)
 
-These are the five titles the demo ships with. The stored verdict, the live recompute, and
-the dashboard badge all agree for every one (the seed is self-consistent).
+These are the five canonical titles at the core of the demo's 15-title slate (3 GREENLIGHT,
+1 NEGOTIATE HARD, 1 PASS). The stored verdict, the live recompute, and the dashboard badge
+all agree for every one (the seed is self-consistent).
 
 ### 4.1 Aurora Protocol - GREENLIGHT
 
@@ -339,8 +340,9 @@ Where titles enter the pipeline and get an instant verdict.
   field.
 - **Shorthand budgets** - the cost field accepts analyst shorthand like `12 Cr`,
   `3 Lakh`, `1.5M`, `500k`, with a live preview of the expanded number.
-- **Quick Presets** - one-click sample titles that fill the form so you can run a
-  valuation immediately.
+- **Quick Presets** - five one-click sample titles (Bengaluru S1, Bengaluru S2 sequel,
+  Apex Horizon, Mythic Realms, Vintage Reruns) that fill the whole form, including the
+  Advanced drivers, so you can run a valuation immediately.
 - **Pitch PDF auto-fill (drop zone)** - drop a pitch/script PDF and the system reads the
   title, synopsis, genre, and budget into the form for review, and now also pre-fills any
   advanced driver facts it can recognize (franchise / sequel cues, a buzz level, production
@@ -402,11 +404,12 @@ Keeps the model honest.
   clears.
 
 ### 5.6 How It Works Guide (`/guide`)
-An in-portal, plain-language guide written for non-technical executives. Tabs: Overview,
-Features & How-To, The 4 Guardrails (each with real worked arithmetic), Worked Examples
-(a step-by-step walkthrough of The Ledger plus one title per verdict), and a searchable
-Glossary. Every number in the guide matches what the live app produces for the seeded
-titles.
+An in-portal, plain-language guide written for non-technical executives. Seven tabs:
+Overview; **Presentations** (the two interactive decks, playable inline or full screen, see
+5.9); Features & How-To; The 4 Guardrails (each with real worked arithmetic); How Numbers
+Are Calculated; Worked Examples (a step-by-step walkthrough of The Ledger plus one title
+per verdict); and a searchable Glossary. Every number in the guide matches what the live
+app produces for the seeded titles.
 
 ### 5.7 Data Chat Assistant - "CineROI Copilot" (floating widget, all pages)
 
@@ -453,11 +456,42 @@ The surface is designed to teach as you use it: every field shows its Baseline v
 
 ---
 
-### 5.9 Interactive Overview Deck (shareable presentation)
+### 5.9 Presentation Decks (shareable, also inside the portal)
 
-A standalone, self-contained HTML deck (`presentation/index.html`, with `presentation/SPEAKER_NOTES.md`) tells the whole CineROI AI story in 12 interactive slides: the business problem, the credit-check analogy, the four guardrails, a **draggable live Verdict Machine** (drag a sample title's acquisition price and watch the four checks and the verdict flip in real time, with the crossover faithful to the real engine), the "explainable AI" trust pillars, the AI stack (Perception / Decision / Conversational AI), the self-calibration loop, and a call-to-action slide that opens this portal. It carries a persistent nav bar (Home / prev / next / click-to-jump dots / counter), keyboard navigation, and an ambient motion layer, and it honors `prefers-reduced-motion`.
+Two standalone, self-contained HTML decks tell the CineROI AI story. Everything is inline
+(no assets), so each opens in any browser with no install or login, and both use the demo's
+**sample-slate figures**, not production data. Each has a persistent nav bar (Home / prev /
+next / click-to-jump dots / counter), keyboard and swipe navigation, click-to-reveal cards, and
+honors `prefers-reduced-motion`. Controls and talking points are in `presentation/SPEAKER_NOTES.md`.
 
-It is intended for sharing, not as a product surface: everything is inline (no assets), so it opens in any browser with no install or login, and it uses **illustrative sample-slate figures** rather than production data. It is published via GitHub Pages at `https://vasistasandeep.github.io/GreenlightIQ` (push to `main` to update). The deck's "Open the live demo portal" button is **off by default** (its `PORTAL_URL` constant is empty) so a shared copy never links to a dead address; set `PORTAL_URL` to a reachable URL (a deployment, `http://localhost:3000`, or a current ngrok tunnel) to activate it for a live demo.
+- **The short pitch** (`presentation/index.html`, 13 slides): the business problem, the
+  credit-check analogy, the four guardrails, a **draggable live Verdict Machine** (drag The
+  Ledger's acquisition price and watch the four checks and the verdict flip, with the
+  crossover faithful to the real engine), the explainable-AI trust pillars, the measured
+  learning-layer results, the AI stack, and a call to action that opens the portal.
+- **The full capabilities tour** (`presentation/capabilities.html`, 21 slides): a
+  screen-by-screen walkthrough of every capability (three intake modes, Advanced drivers and
+  presets, dashboard, the four checks, title deep-dive, What-If Explorer, Backtest Studio,
+  governance, Copilot, AI stack, trust, mobile), with real product screenshots embedded.
+
+**Where to find them.** Published on GitHub Pages at
+`https://vasistasandeep.github.io/GreenlightIQ/presentation/` (pitch) and
+`https://vasistasandeep.github.io/GreenlightIQ/presentation/capabilities.html` (tour), and
+inside the portal on **How It Works > Presentations**, where each deck can be played inline or
+opened full screen. The portal serves copies from `frontend/public/presentations/`;
+`npm run sync:presentations` refreshes them and a test fails if a copy drifts from its source
+or if a slide count or dashboard figure differs between the decks.
+
+**Live portal button.** On Pages it reads the `PORTAL_URL` constant in each deck (currently a
+temporary ngrok tunnel, so it only works while a demo is running; set it to a deployment URL
+or leave it empty to show a "portal opens during a live demo" note). Inside the portal
+(`?app=1`) it opens the app's own dashboard instead.
+
+**Figures quoted in the decks** are those of a freshly seeded demo: 15 titles, $116.9M active
+pipeline, 3.48x average LTV-to-Cost, 7 GREENLIGHT / 3 NEGOTIATE HARD / 5 PASS; The Ledger at
+$9.5M asking (CPVH 0.2375, LTV-to-Cost 2.90x, churn 1.60%, payback 15 months) with a $7.2M
+target ceiling (24.2% implied discount); and the viewing-hours model fit (WAPE 0.99 to 0.39,
+MAPE 99% to 33%, false-greenlight rate 0 to 0), from `database/kpi_dataset/fit_report.md`.
 
 ---
 
@@ -889,8 +923,10 @@ Core and expanded tables; UUID primary keys; foreign keys enforce referential in
   control, what-if), and the backtest studio.
 - **Deployment smoke test:** `docker compose up` initializes the DB, loads seed, brings
   services healthy, and `GET /health` reports component status.
-- **Current totals (as of the latest commit):** backend ~223 passing (66 skipped locally
-  without psycopg); frontend ~165 passing across ~24 files.
+- **Current totals (measured from the suites):** backend 847 tests (157 of them
+  property-based), all passing in CI against a real PostgreSQL + pgvector; frontend 245
+  tests across 33 files. The 5 deployment smoke tests and a Docker smoke job in CI prove the
+  whole stack boots healthy.
 ---
 
 ## 16. Build History (How the Platform Grew)

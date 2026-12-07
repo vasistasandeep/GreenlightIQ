@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>CineROI AI: Interactive Story</title>
+<style>
+  :root{
+    --bg:#0b1120; --card:#111a2e; --card2:#0e1627; --line:#1e293b;
+    --ink:#e2e8f0; --muted:#94a3b8; --faint:#64748b;
+    --emerald:#34d399; --emerald-deep:#059669;
+    --amber:#fbbf24; --rose:#fb7185; --sky:#38bdf8; --violet:#a78bfa;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{font-family:'Segoe UI',system-ui,-apple-system,sans-serif;
+    background:radial-gradient(1200px 800px at 70% -10%, #15223c 0%, var(--bg) 55%);
+    color:var(--ink);overflow:hidden}
+  .deck{height:100vh;height:100dvh;width:100vw;width:100dvw;position:relative}
+  .slide{position:absolute;inset:0;display:none;flex-direction:column;justify-content:center;overscroll-behavior:contain;
+    padding:3.5vh 7vw 9vh;opacity:0;transition:opacity .35s ease;overflow-y:auto}
+  .slide:not(.center){justify-content:center}
+  .slide > *{max-width:1100px}
+  .slide:not(.center){width:100%}
+  .slide.active{display:flex;opacity:1}
+  .kicker{color:var(--emerald);font-size:.8rem;font-weight:700;letter-spacing:.18em;text-transform:uppercase;margin-bottom:1rem}
+  h1{font-size:clamp(1.9rem,4.6vw,3.4rem);font-weight:800;line-height:1.08;letter-spacing:-.02em}
+  h2{font-size:clamp(1.5rem,3.4vw,2.5rem);font-weight:800;line-height:1.12;letter-spacing:-.02em;margin-bottom:.4rem}
+  .lede{font-size:clamp(1rem,1.7vw,1.3rem);color:var(--muted);max-width:56ch;line-height:1.5;margin-top:.9rem}
+  .em{color:var(--emerald)} .amberc{color:var(--amber)} .rosec{color:var(--rose)}
+  .grid{display:grid;gap:1rem;margin-top:1.8rem}
+  .g2{grid-template-columns:repeat(2,1fr)} .g3{grid-template-columns:repeat(3,1fr)} .g4{grid-template-columns:repeat(4,1fr)}
+  .card{background:linear-gradient(180deg,var(--card),var(--card2));border:1px solid var(--line);border-radius:16px;padding:1.3rem 1.4rem}
+  .card h3{font-size:1.02rem;font-weight:700;margin-bottom:.35rem}
+  .icoround{width:44px;height:44px;border-radius:12px;display:inline-flex;align-items:center;justify-content:center;font-size:1.3rem;color:var(--emerald);background:rgba(52,211,153,.12);border:1px solid rgba(52,211,153,.3);margin-bottom:.8rem}
+  .card p{color:var(--muted);font-size:.92rem;line-height:1.45}
+  .big{font-size:clamp(2rem,3.8vw,3rem);font-weight:800;line-height:1}
+  .stat-label{color:var(--faint);font-size:.78rem;text-transform:uppercase;letter-spacing:.08em;margin-top:.5rem}
+  .pill{display:inline-flex;align-items:center;gap:.5rem;border-radius:999px;padding:.35rem .9rem;font-size:.85rem;font-weight:700;border:1px solid}
+  .pill.g{color:#6ee7b7;background:rgba(16,185,129,.12);border-color:rgba(16,185,129,.4)}
+  .pill.a{color:#fcd34d;background:rgba(251,191,36,.12);border-color:rgba(251,191,36,.4)}
+  .pill.r{color:#fda4af;background:rgba(244,63,94,.12);border-color:rgba(244,63,94,.4)}
+  .tag{color:var(--sky);font-size:.82rem;font-weight:600}
+  .foot{position:absolute;bottom:2.5vh;left:7vw;right:7vw;display:flex;justify-content:space-between;align-items:center;color:var(--faint);font-size:.78rem;border-top:1px solid var(--line);padding-top:.9rem}
+  .logo{display:inline-flex;align-items:center;gap:.5rem;font-weight:800}
+  .logo .mark{width:26px;height:26px;border-radius:7px;background:linear-gradient(135deg,var(--emerald),var(--emerald-deep));display:inline-flex;align-items:center;justify-content:center;color:#052e1b}
+  .progress{position:fixed;top:0;left:0;height:3px;background:var(--emerald);transition:width .3s;z-index:50}
+  .hint{position:fixed;bottom:.8rem;right:1.1rem;color:var(--faint);font-size:.7rem;z-index:40}
+  @media(max-width:1100px){.hint{display:none}}
+  /* ===== persistent navigation bar ===== */
+  .slide{padding-bottom:9vh}            /* reserve room so content never sits under the nav */
+  .navbar{position:fixed;left:50%;bottom:1.5vh;transform:translateX(-50%);z-index:60;
+    display:flex;align-items:center;gap:.5rem;padding:.45rem .55rem;border-radius:999px;
+    background:rgba(15,23,42,.82);border:1px solid var(--line);backdrop-filter:blur(10px);
+    box-shadow:0 8px 30px rgba(0,0,0,.45)}
+  .nbtn{display:inline-flex;align-items:center;justify-content:center;gap:.35rem;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;
+    height:34px;min-width:34px;padding:0 .7rem;border-radius:999px;border:1px solid transparent;
+    background:transparent;color:var(--muted);font:600 .82rem/1 'Segoe UI',system-ui,sans-serif;
+    transition:background .15s,color .15s,border-color .15s}
+  .nbtn:hover{color:var(--ink);background:rgba(52,211,153,.12);border-color:rgba(52,211,153,.35)}
+  .nbtn:disabled{opacity:.3;cursor:default;background:transparent;border-color:transparent;color:var(--faint)}
+  .nbtn .ic{font-size:1rem;line-height:1}
+  .ndots{display:flex;align-items:center;gap:.4rem;padding:0 .4rem}
+  .ndot{width:9px;height:9px;border-radius:50%;background:#334155;cursor:pointer;border:0;padding:0;touch-action:manipulation;
+    transition:background .2s,transform .2s}
+  .ndot:hover{background:#64748b;transform:scale(1.25)}
+  .ndot.on{background:var(--emerald);box-shadow:0 0 10px rgba(52,211,153,.8);transform:scale(1.25)}
+  .ncount{white-space:nowrap;color:var(--faint);font:700 .78rem/1 ui-monospace,monospace;padding:0 .5rem;min-width:46px;text-align:center}
+  .nsep{width:1px;height:20px;background:var(--line)}
+  @media(max-width:620px){.ndots{display:none}}
+  .center{text-align:center;align-items:center}
+  .portal-btn{display:inline-flex;align-items:center;gap:.7rem;margin:2rem auto 0;cursor:pointer;
+    padding:1rem 1.8rem;border-radius:14px;font-size:1.1rem;font-weight:800;text-decoration:none;
+    color:#042016;background:linear-gradient(135deg,var(--emerald),var(--emerald-deep));
+    box-shadow:0 10px 30px rgba(16,185,129,.35);border:1px solid rgba(52,211,153,.6);
+    transition:transform .15s,box-shadow .15s}
+  .portal-btn:hover{transform:translateY(-3px) scale(1.02);box-shadow:0 16px 42px rgba(16,185,129,.5)}
+  .portal-btn.disabled{background:linear-gradient(135deg,#334155,#1e293b);color:var(--muted);box-shadow:none;border-color:var(--line);cursor:default}
+  .portal-btn.disabled:hover{transform:none;box-shadow:none}
+  .portal-btn.disabled .pdot{background:var(--faint);animation:none}
+  .portal-btn .pdot{width:10px;height:10px;border-radius:50%;background:#042016;
+    box-shadow:0 0 0 4px rgba(4,32,22,.25);animation:livepulse 1.6s ease-in-out infinite}
+  @keyframes livepulse{0%,100%{box-shadow:0 0 0 0 rgba(4,32,22,.5)}50%{box-shadow:0 0 0 6px rgba(4,32,22,0)}}
+  .portal-btn .parrow{font-size:1.2rem}
+  .portal-url{margin-top:1rem;color:var(--faint);font-size:.82rem;line-height:1.5}
+  .portal-url .u{font-family:ui-monospace,monospace;word-break:break-all}
+  .portal-url .disc{display:block;margin-top:.5rem;color:var(--amber);font-family:'Segoe UI',system-ui,sans-serif;font-size:.8rem;line-height:1.45;max-width:46ch;margin-left:auto;margin-right:auto;word-break:normal;overflow-wrap:break-word}
+  .closetags{display:flex;gap:.6rem;justify-content:center;align-items:center;flex-wrap:wrap;margin-top:1.4rem;color:var(--faint);font-size:.9rem;letter-spacing:.02em}
+  .closetags .tagline{color:var(--muted)} .closetags .dot{color:var(--faint)}
+
+  /* interactive bits */
+  .clickcard{cursor:pointer;touch-action:manipulation;transition:transform .15s,border-color .15s,background .15s}
+  .clickcard:hover{transform:translateY(-3px);border-color:rgba(52,211,153,.5)}
+  .clickcard .reveal{max-height:0;overflow:hidden;opacity:0;transition:max-height .3s,opacity .3s,margin .3s}
+  .clickcard.open .reveal{max-height:200px;opacity:1;margin-top:.7rem}
+  .clickcard .chev{float:right;color:var(--faint);transition:transform .3s}
+  .clickcard.open .chev{transform:rotate(90deg)}
+
+  /* verdict machine */
+  .machine{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;margin-top:1.4rem;align-items:start}
+  @media(max-width:900px){.machine{grid-template-columns:1fr}}
+  .panel{background:linear-gradient(180deg,var(--card),var(--card2));border:1px solid var(--line);border-radius:16px;padding:1.4rem 1.5rem}
+  .slider-row{margin:.3rem 0 1.2rem}
+  .slider-row label{display:flex;justify-content:space-between;font-size:.95rem;color:var(--muted);margin-bottom:.5rem}
+  .slider-row label b{color:var(--ink);font-size:1.15rem;font-variant-numeric:tabular-nums}
+  input[type=range]{width:100%;height:8px;border-radius:999px;background:#1e293b;appearance:none;cursor:pointer}
+  input[type=range]::-webkit-slider-thumb{appearance:none;width:22px;height:22px;border-radius:50%;background:var(--emerald);border:3px solid #052e1b;box-shadow:0 0 0 1px var(--emerald)}
+  .verdictbox{text-align:center;padding:1.1rem;border-radius:14px;border:1px solid;transition:all .25s;margin-bottom:1.1rem}
+  .verdictbox.G{background:rgba(16,185,129,.12);border-color:rgba(16,185,129,.5)}
+  .verdictbox.N{background:rgba(251,191,36,.12);border-color:rgba(251,191,36,.5)}
+  .verdictbox.P{background:rgba(244,63,94,.12);border-color:rgba(244,63,94,.5)}
+  .verdictbox .vlabel{font-size:1.5rem;font-weight:800;letter-spacing:.02em}
+  .verdictbox .vsub{color:var(--muted);font-size:.88rem;margin-top:.35rem}
+  .check{display:grid;grid-template-columns:1fr auto auto;align-items:center;gap:.8rem;padding:.6rem 0;border-top:1px solid var(--line);font-size:.95rem}
+  .check:first-child{border-top:0}
+  .check .nm{color:var(--ink)}
+  .check .val{font-variant-numeric:tabular-nums;color:var(--muted);font-size:.9rem}
+  .badge{font-size:.68rem;font-weight:800;border-radius:6px;padding:.15rem .45rem}
+  .badge.ok{background:rgba(16,185,129,.15);color:#6ee7b7}
+  .badge.no{background:rgba(244,63,94,.15);color:#fda4af}
+  .tipbtn{cursor:pointer;color:var(--emerald);font-size:.82rem;font-weight:600;border:1px solid rgba(52,211,153,.3);border-radius:8px;padding:.3rem .7rem;background:transparent}
+  .note{margin-top:1rem;font-size:.9rem;color:var(--faint);line-height:1.5;min-height:2.4rem}
+  .mono{font-family:ui-monospace,'Cascadia Code',monospace}
+  .flow{display:flex;align-items:stretch;gap:.7rem;flex-wrap:wrap;margin-top:1.6rem}
+  .step{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:1rem 1.2rem;flex:1;min-width:140px}
+  .step .n{color:var(--emerald);font-weight:800;font-size:.78rem}
+  .step h4{font-size:.98rem;margin:.3rem 0} .step p{color:var(--muted);font-size:.83rem;line-height:1.4}
+  .arrow{color:var(--faint);font-size:1.3rem;align-self:center}
+  ul.clean{list-style:none;margin-top:1.2rem;display:grid;gap:.75rem}
+  ul.clean li{display:flex;gap:.7rem;color:var(--muted);font-size:1.02rem;line-height:1.45}
+  ul.clean li b{color:var(--ink)}
+  .tick{color:var(--emerald);font-weight:800;flex-shrink:0}
+  /* ===== motion layer (additive) ===== */
+  @keyframes auroraDrift{0%{background-position:0% 0%,100% 0%}50%{background-position:40% 30%,60% 20%}100%{background-position:0% 0%,100% 0%}}
+  body{background:
+      radial-gradient(1100px 760px at 72% -12%, rgba(52,211,153,.10), transparent 60%),
+      radial-gradient(1000px 720px at 12% 108%, rgba(56,189,248,.08), transparent 60%),
+      radial-gradient(1200px 800px at 70% -10%, #15223c 0%, var(--bg) 55%);
+    background-size:200% 200%,200% 200%,100% 100%;
+    animation:auroraDrift 26s ease-in-out infinite;}
+
+  /* staggered entrance for the active slide's flow children (skip absolute helpers) */
+  @keyframes riseIn{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+  .slide.active > *:not(.foot):not(.particles){animation:riseIn .6s cubic-bezier(.22,.9,.3,1) both}
+  .slide.active > *:nth-child(1 of :not(.foot):not(.particles)){animation-delay:.05s}
+  .slide.active > *:nth-child(2 of :not(.foot):not(.particles)){animation-delay:.14s}
+  .slide.active > *:nth-child(3 of :not(.foot):not(.particles)){animation-delay:.23s}
+  .slide.active > *:nth-child(4 of :not(.foot):not(.particles)){animation-delay:.32s}
+  .slide.active > *:nth-child(5 of :not(.foot):not(.particles)){animation-delay:.41s}
+  /* cascade grid cards individually */
+  .slide.active .grid > *{animation:riseIn .5s cubic-bezier(.22,.8,.3,1) both}
+  .slide.active .grid > *:nth-child(1){animation-delay:.22s}
+  .slide.active .grid > *:nth-child(2){animation-delay:.33s}
+  .slide.active .grid > *:nth-child(3){animation-delay:.44s}
+  .slide.active .grid > *:nth-child(4){animation-delay:.55s}
+
+  /* card sheen + springier hover */
+  .card{position:relative;overflow:hidden}
+  .card::after{content:"";position:absolute;top:0;left:-120%;width:60%;height:100%;
+    background:linear-gradient(100deg,transparent,rgba(255,255,255,.07),transparent);
+    transform:skewX(-18deg);transition:left .6s ease;pointer-events:none}
+  .clickcard:hover{transform:translateY(-5px) scale(1.012)}
+  .clickcard:hover::after{left:140%}
+
+  /* glowing logo mark */
+  @keyframes markPulse{0%,100%{box-shadow:0 0 0 0 rgba(52,211,153,.45)}50%{box-shadow:0 0 22px 2px rgba(52,211,153,.55)}}
+  .logo .mark{animation:markPulse 3.2s ease-in-out infinite}
+
+  /* progress bar glow */
+  .progress{box-shadow:0 0 12px rgba(52,211,153,.7)}
+
+  /* live verdict box subtle breathing */
+  @keyframes breathe{0%,100%{transform:scale(1)}50%{transform:scale(1.015)}}
+  .verdictbox{animation:breathe 4s ease-in-out infinite}
+
+  /* badge flip pop when state changes */
+  @keyframes popIn{0%{transform:scale(.6);opacity:.3}60%{transform:scale(1.12)}100%{transform:scale(1);opacity:1}}
+  .badge.pop{animation:popIn .32s ease}
+
+  /* slider thumb glow pulse to invite dragging */
+  @keyframes thumbGlow{0%,100%{box-shadow:0 0 0 1px var(--emerald),0 0 0 0 rgba(52,211,153,.5)}50%{box-shadow:0 0 0 1px var(--emerald),0 0 0 8px rgba(52,211,153,.18)}}
+  input[type=range]#cost::-webkit-slider-thumb{animation:thumbGlow 2.4s ease-in-out infinite}
+
+  /* deck-wide ambient particle field (fixed, fully out of flow) */
+  #fx{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:0}
+  #fx span{position:absolute;bottom:-14px;border-radius:50%;
+    background:radial-gradient(circle,var(--emerald),transparent 70%);
+    animation:floatUp linear infinite}
+  @keyframes floatUp{0%{transform:translateY(0) translateX(0);opacity:0}
+    8%{opacity:.55}50%{transform:translateY(-52vh) translateX(14px)}
+    92%{opacity:.35}100%{transform:translateY(-108vh) translateX(-8px);opacity:0}}
+  .deck{z-index:1}
+  .slide{z-index:1}
+
+  /* shimmering gradient headline on hero slides (guarded so text never disappears) */
+  @keyframes sheen{to{background-position:200% center}}
+  @supports ((-webkit-background-clip:text) or (background-clip:text)){
+    .center h1{background:linear-gradient(100deg,var(--ink) 18%,var(--emerald) 38%,#a7f3d0 50%,var(--emerald) 62%,var(--ink) 82%);
+      background-size:200% auto;-webkit-background-clip:text;background-clip:text;
+      -webkit-text-fill-color:transparent;color:transparent;
+      animation:sheen 6.5s linear infinite}
+    .center h1 .em{-webkit-text-fill-color:var(--emerald);color:var(--emerald)}
+  }
+
+  /* glowing conic ring behind the hero logo mark */
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .center .logo{position:relative}
+  .center .logo .mark{position:relative}
+  .center .logo .mark::before{content:"";position:absolute;inset:-9px;border-radius:12px;z-index:-1;
+    background:conic-gradient(from 0deg,var(--emerald),transparent 35%,var(--sky),transparent 70%,var(--emerald));
+    filter:blur(7px);opacity:.75;animation:spin 5s linear infinite}
+
+  /* cursor spotlight on hero slides */
+  .center::before{content:"";position:absolute;inset:0;pointer-events:none !important;z-index:0;
+    background:radial-gradient(360px 360px at var(--mx,50%) var(--my,42%),rgba(52,211,153,.14),transparent 70%);
+    transition:background .12s}
+  .center > *{position:relative;z-index:1}
+
+  /* kinetic pills on the big-idea slide */
+  @keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+  .cta-pulse{display:inline-flex;align-items:center;gap:.4rem}
+  .cta-pulse .arr{display:inline-block;animation:nudge 1.3s ease-in-out infinite;color:var(--emerald)}
+  @keyframes nudge{0%,100%{transform:translateX(0)}50%{transform:translateX(5px)}}
+
+  @media (prefers-reduced-motion: reduce){
+    body{animation:none}
+    .slide.active > *,.slide.active .grid > *{animation:none}
+    .verdictbox,.logo .mark,input[type=range]#cost::-webkit-slider-thumb{animation:none}
+    .center h1{animation:none;-webkit-text-fill-color:initial;background:none}
+    .center .logo .mark::before{animation:none;opacity:.5}
+    .center::before{display:none}
+    #fx{display:none}
+    .card::after{display:none}
+  }
+
+  /* ===== responsive: tablet ===== */
+  @media(max-width:860px){
+    .g4{grid-template-columns:repeat(2,1fr)}
+    .g3{grid-template-columns:repeat(2,1fr)}
+    .slide{padding:3vh 5.5vw 11vh}
+  }
+
+  /* ===== responsive: phone ===== */
+  @media(max-width:620px){
+    /* content-first slides (have a kicker/grid) flow from the top and scroll;
+       hero slides (center) genuinely center so there is no big dead gap */
+    .slide{padding:4vh 5vw 13vh;overflow-y:auto;-webkit-overflow-scrolling:touch}
+    .slide:not(.center){justify-content:flex-start}
+    .slide.center{justify-content:center}
+    .slide > *{max-width:100%;width:100%}
+
+    /* single column everywhere */
+    .g2,.g3,.g4{grid-template-columns:1fr}
+    .grid{gap:.8rem;margin-top:1.1rem}
+
+    /* readable type that never overflows */
+    h1{font-size:clamp(1.8rem,8.4vw,2.4rem)}
+    h2{font-size:clamp(1.35rem,6.4vw,1.9rem)}
+    .lede{font-size:1rem;margin-top:.7rem}
+    .kicker{font-size:.72rem;margin-bottom:.6rem}
+    .big{font-size:2.2rem}
+    .card{padding:1rem 1.1rem;border-radius:14px}
+    h1 br,h2 br{display:none}  /* let headings wrap naturally, no forced breaks */
+
+    /* verdict machine stacks and stays touch-friendly */
+    .machine{gap:1rem;margin-top:1rem}
+    .panel{padding:1.1rem 1.1rem}
+    input[type=range]{height:14px}
+    input[type=range]::-webkit-slider-thumb{width:30px;height:30px}
+    .verdictbox .vlabel{font-size:1.3rem}
+    .check{gap:.5rem;font-size:.9rem}
+    .check .val{font-size:.82rem}
+
+    /* portal button + disclaimer fit the width */
+    .portal-btn{width:100%;justify-content:center;font-size:1rem;padding:.95rem 1rem;margin-top:1.4rem}
+    .portal-url{font-size:.72rem}
+    .portal-url .disc{font-size:.78rem;max-width:100%}
+
+    /* nav bar: compact, never wraps; dots already hidden <620px */
+    .navbar{gap:.15rem;padding:.35rem .5rem;bottom:1rem;max-width:92vw}
+    .nbtn{height:42px;min-width:42px;padding:0 .7rem;font-size:.85rem}  /* bigger tap targets */
+    .nbtn .ic{font-size:1.25rem}
+    .ncount{min-width:auto;white-space:nowrap;padding:0 .5rem;font-size:.8rem}
+    .nsep{height:22px}
+    .hint{display:none}  /* no room; the nav bar is self-explanatory */
+
+    /* calm the motion on small screens */
+    .verdictbox{animation:none}
+    .closetags{font-size:.82rem}
+  }
+
+  /* touch devices: no hover-lift jitter, no cursor spotlight */
+  @media(hover:none){
+    .clickcard:hover{transform:none}
+    .clickcard:active{transform:scale(.99)}
+    .center::before{display:none}
+  }
+</style>
+</head>
+<body><div class="progress" id="progress"></div>
+<div id="fx"></div>
+<div class="deck" id="deck">
+
+<!-- 1 TITLE -->
+<section class="slide active center">
+  <div class="logo" style="font-size:1.1rem;margin-bottom:1.8rem"><span class="mark">&#9650;</span> CineROI<span class="em">&nbsp;AI</span></div>
+  <h1>Buy it, haggle, or walk away? <br/><span class="em">Answered in seconds, with the receipts.</span></h1>
+  <p class="lede" style="margin-left:auto;margin-right:auto">A decision engine for content deals. In two slides you&rsquo;ll run a verdict yourself in this demo and watch it flip as you change the price.</p>
+</section>
+
+<!-- 2 PROBLEM -->
+<section class="slide">
+  <div class="kicker">The problem</div>
+  <h2>A multi-million-dollar bet, made on instinct.</h2>
+  <p class="lede">A title hits the desk, the clock is ticking, and the decision is a gut call nobody can fully explain three months later. Click each one:</p>
+  <div class="grid g3">
+    <div class="card clickcard"><span class="chev">&#9656;</span><div class="big">$$$</div><div class="stat-label">high stakes</div><div class="reveal"><p>One wrong acquisition can sink a quarter&rsquo;s numbers.</p></div></div>
+    <div class="card clickcard"><span class="chev">&#9656;</span><div class="big">&#9201;</div><div class="stat-label">time pressure</div><div class="reveal"><p>Deals move faster than careful analysis can keep up.</p></div></div>
+    <div class="card clickcard"><span class="chev">&#9656;</span><div class="big">&#10067;</div><div class="stat-label">no paper trail</div><div class="reveal"><p>&ldquo;Why did we greenlight that?&rdquo; And no one can say.</p></div></div>
+  </div>
+</section>
+
+<!-- 3 BIG IDEA -->
+<section class="slide center" id="bigidea">
+  <div class="kicker">The big idea</div>
+  <h2>It&rsquo;s a credit check for content deals.</h2>
+  <p class="lede" style="margin-left:auto;margin-right:auto">A bank runs a few checks with clear cutoffs, then gives one answer. This does the same for buying shows. Click a verdict to see what it means:</p>
+  <div class="grid g3" style="margin-top:2rem">
+    <div class="card clickcard"><span class="chev">&#9656;</span><span class="pill g">&#10003; GREENLIGHT</span><div class="reveal"><p style="margin-top:.6rem">All four checks pass. Buy it as proposed; the math backs you up.</p></div></div>
+    <div class="card clickcard"><span class="chev">&#9656;</span><span class="pill a">&#9878; NEGOTIATE HARD</span><div class="reveal"><p style="margin-top:.6rem">Good title, wrong price. There&rsquo;s a lower number where it clears, so go bargain to it.</p></div></div>
+    <div class="card clickcard"><span class="chev">&#9656;</span><span class="pill r">&#10007; PASS</span><div class="reveal"><p style="margin-top:.6rem">A problem no discount can fix (usually it won&rsquo;t keep subscribers). Walk away.</p></div></div>
+  </div>
+</section>
+
+<!-- 4 THE FOUR CHECKS (clickable) -->
+<section class="slide">
+  <div class="kicker">How it decides &middot; click each check</div>
+  <h2>Four money checks every title must pass.</h2>
+  <div class="grid g2" style="margin-top:1.4rem">
+    <div class="card clickcard"><span class="chev">&#9656;</span><div class="tag">Efficiency</div><h3>Cost per Viewing Hour</h3><div class="reveal"><p>What we pay, divided by hours watched. Too high &rarr; overpaying per hour. <b class="em">Fixable by a lower price.</b></p></div></div>
+    <div class="card clickcard"><span class="chev">&#9656;</span><div class="tag">Return</div><h3>LTV-to-Cost multiple</h3><div class="reveal"><p>Value created vs. what it costs. Must clear a floor. <b class="em">Fixable by a lower price.</b></p></div></div>
+    <div class="card clickcard"><span class="chev">&#9656;</span><div class="tag">Stickiness</div><h3>Churn mitigation</h3><div class="reveal"><p>Does it stop subscribers cancelling? Must clear a hurdle. <b class="rosec">Not fixable by price. A fail here forces PASS.</b></p></div></div>
+    <div class="card clickcard"><span class="chev">&#9656;</span><div class="tag">Speed</div><h3>Payback horizon</h3><div class="reveal"><p>How many months until it pays for itself. <b class="em">Fixable by a lower price.</b></p></div></div>
+  </div>
+  <p class="lede" style="margin-top:1.3rem">Three are about <b class="amberc">price</b>. One is about the <b class="rosec">title itself</b>. That&rsquo;s the whole secret to the three verdicts.</p>
+</section>
+
+<!-- 5 INTERACTIVE: VERDICT MACHINE -->
+<section class="slide">
+  <div class="kicker">Try it yourself &middot; drag the price</div>
+  <h2>Watch a deal flip in real time.</h2>
+  <p class="lede" style="max-width:62ch">This is <b class="em">The Ledger</b>, a sample title from the demo. Drag its acquisition price and watch the four checks, and the verdict, react live.</p>
+  <div class="machine">
+    <div class="panel">
+      <div class="slider-row">
+        <label>Acquisition price <b id="costOut">$9.5M</b></label>
+        <input type="range" id="cost" min="2" max="14" step="0.1" value="9.5" />
+        <div style="display:flex;justify-content:space-between;color:var(--faint);font-size:.75rem;margin-top:.3rem"><span>$2M</span><span>$14M</span></div>
+      </div>
+      <div class="note" id="story">The Ledger at $9.5M is <b class="amberc">NEGOTIATE HARD</b>: a good film priced too high. Drag left to find the price where it turns green.</div>
+      <div style="margin-top:1rem;display:flex;gap:.6rem;flex-wrap:wrap">
+        <button class="tipbtn" onclick="setCost(7.2)">Jump to the &ldquo;target deal&rdquo; ($7.2M)</button>
+        <button class="tipbtn" onclick="setCost(9.5)">Reset to asking ($9.5M)</button>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="verdictbox N" id="verdict"><div class="vlabel" id="vlabel">NEGOTIATE HARD</div><div class="vsub" id="vsub">Good title, wrong price</div></div>
+      <div class="check"><span class="nm">Cost / Viewing Hour</span><span class="val" id="cpvhVal">0.24 vs 0.18</span><span class="badge no" id="cpvhB">BREACH</span></div>
+      <div class="check"><span class="nm">LTV-to-Cost</span><span class="val" id="ltvVal">2.90 vs 3.2</span><span class="badge no" id="ltvB">BREACH</span></div>
+      <div class="check"><span class="nm">Churn mitigation</span><span class="val" id="churnVal">1.60 vs 1.5</span><span class="badge ok" id="churnB">PASS</span></div>
+      <div class="check"><span class="nm">Payback horizon</span><span class="val" id="payVal">15 vs 12 mo</span><span class="badge no" id="payB">BREACH</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- 6 NOT A BLACK BOX -->
+<section class="slide center">
+  <div class="kicker">Why you can trust it</div>
+  <h2>Explainable AI: <span class="em">intelligence that shows its work.</span></h2>
+  <ul class="clean" style="margin-left:auto;margin-right:auto;max-width:60ch;text-align:left">
+    <li><span class="tick">&#10003;</span><span><b>Consistent.</b> The same deal always gets the same verdict (you just saw it live), so decisions are defensible.</span></li>
+    <li><span class="tick">&#10003;</span><span><b>Explainable.</b> It shows which check passed, which failed, and by how much.</span></li>
+    <li><span class="tick">&#10003;</span><span><b>Auditable.</b> Every decision &amp; sign-off is logged, stamped with its model version.</span></li>
+    <li><span class="tick">&#10003;</span><span><b>Reproducible.</b> Any past verdict can be re-derived, forever.</span></li>
+  </ul>
+</section>
+<!-- 7 LIVE PROOF -->
+<section class="slide">
+  <div class="kicker">In the demo</div>
+  <h2>A working demo you can click through.</h2>
+  <p class="lede">Illustrative figures from the demo&rsquo;s sample slate, not production data.</p>
+  <div class="grid g4" style="margin-top:1.6rem">
+    <div class="card"><div class="big" data-count="15">0</div><div class="stat-label">titles in pipeline</div></div>
+    <div class="card"><div class="big em" data-count="117" data-prefix="$" data-suffix="M">$0M</div><div class="stat-label">active pipeline value</div></div>
+    <div class="card"><div class="big" data-count="3.48" data-decimals="2" data-suffix="&times;">0.00&times;</div><div class="stat-label">avg LTV-to-Cost</div></div>
+    <div class="card"><div class="big"><span class="em">7</span>/<span class="amberc">3</span>/<span class="rosec">5</span></div><div class="stat-label">green / negotiate / pass</div></div>
+  </div>
+  <p class="lede" style="margin-top:1.4rem">Dashboard, instant valuation, bulk slate ingest, deep-dive, and backtesting, all clickable in the demo.</p>
+</section>
+
+<!-- 8 WHAT-IF -->
+<section class="slide">
+  <div class="kicker">For the negotiation room &middot; click to explore</div>
+  <h2>&ldquo;What would make this a yes?&rdquo;</h2>
+  <p class="lede">A read-only sandbox: set a seller&rsquo;s exact price, tweak assumptions, even relax a threshold, and watch the verdict recompute, side-by-side with the saved baseline. Nothing is ever saved.</p>
+  <div class="grid g3" style="margin-top:1.6rem">
+    <div class="card clickcard"><span class="chev">&#9656;</span><h3>&#8595; Bear &middot; &#8593; Bull</h3><div class="reveal"><p>One-click downside / upside cases that fill in real numbers you can fine-tune.</p></div></div>
+    <div class="card clickcard"><span class="chev">&#9656;</span><h3>&#9678; Target Deal</h3><div class="reveal"><p>Auto-sets the exact price that clears every fixable guardrail (you saw it: $7.2M).</p></div></div>
+    <div class="card clickcard"><span class="chev">&#9656;</span><h3>&#128279; Shareable link</h3><div class="reveal"><p>The whole scenario lives in the URL. Copy it into chat, reopen it anywhere.</p></div></div>
+  </div>
+</section>
+
+<!-- 9 HONEST -->
+<section class="slide">
+  <div class="kicker">Keeps itself honest</div>
+  <h2>It grades its own homework.</h2>
+  <p class="lede">It gets smarter over time, and every past decision stays reproducible under the exact version that made it.</p>
+  <div class="grid g3" style="margin-top:1.4rem">
+    <div class="card"><div class="icoround">&#8635;</div><h3>Backtest</h3><p>Enter what actually happened; it scores predicted vs reality as one accuracy number.</p></div>
+    <div class="card"><div class="icoround">&#9874;</div><h3>Recalibrate</h3><p>If it drifts, it retunes and forks a new <b class="em">immutable</b> version, never edits in place.</p></div>
+    <div class="card"><div class="icoround">&#128274;</div><h3>Govern</h3><p>Any buy over <b class="em">$25M</b> needs two executive sign-offs before it&rsquo;s final.</p></div>
+  </div>
+</section>
+
+<!-- 9b PROOF: FITTED MODEL IMPACT -->
+<section class="slide">
+  <div class="kicker">The learning layer, measured &middot; click each metric</div>
+  <h2>We fit the demand models to data, then checked the error.</h2>
+  <p class="lede">Held-out backtest of the viewing-hours model: before fitting (a flat prior) versus after fitting to the dataset. Lower is better.</p>
+  <div class="grid g3" style="margin-top:1.4rem">
+    <div class="card clickcard"><span class="chev">&#9656;</span><div class="tag">WAPE</div><div class="big em">0.99 &rarr; 0.39</div><div class="stat-label">weighted abs. % error</div><div class="reveal"><p>Error on held-out titles fell by roughly 60% once the model learned from the data instead of guessing a flat average.</p></div></div>
+    <div class="card clickcard"><span class="chev">&#9656;</span><div class="tag">MAPE</div><div class="big em">99% &rarr; 33%</div><div class="stat-label">mean abs. % error</div><div class="reveal"><p>Typical per-title miss dropped from near-total to about a third, a signal the fit is capturing real structure, not noise.</p></div></div>
+    <div class="card clickcard"><span class="chev">&#9656;</span><div class="tag">Guardrail</div><div class="big">0 &rarr; 0</div><div class="stat-label">false greenlights</div><div class="reveal"><p>Verdict-match and false-greenlight rate held flat: the learned signals feed the engine, they never become the gate.</p></div></div>
+  </div>
+  <p class="lede" style="margin-top:1.4rem;color:var(--faint);font-size:.9rem">Illustrative: fit on a synthetic, open-data proxy dataset for the demo, not production KPIs. The fitted version is built and backtested but left inactive by default.</p>
+</section>
+
+<!-- 10 THE AI STACK -->
+<section class="slide">
+  <div class="kicker">The AI stack &middot; click each layer</div>
+  <h2>Decision-grade AI: intelligence you can defend in the boardroom.</h2>
+  <div class="grid g4" style="margin-top:1.4rem">
+    <div class="card clickcard"><span class="chev">&#9656;</span><div class="tag">Perception AI</div><h3>Content understanding</h3><div class="reveal"><p>Embedding models turn a script into &ldquo;Narrative DNA&rdquo;: themes, tone, cast strength, scale, the signals that feed every decision.</p></div></div>
+    <div class="card clickcard"><span class="chev">&#9656;</span><div class="tag">Learning AI</div><h3>Models fit to data</h3><div class="reveal"><p>Small, transparent models learn each demand signal (viewing hours, retention) from open data and show their work, feeding the engine without ever being the gate. Optional comps, franchise-lineage, momentum, and market drivers can sharpen those inputs, each switched off by default.</p></div></div>
+    <div class="card clickcard"><span class="chev">&#9656;</span><div class="tag">Decision AI</div><h3>The verdict engine</h3><div class="reveal"><p>A transparent, explainable decision layer that turns those signals into a verdict you can trace to the exact number, and reproduce on demand.</p></div></div>
+    <div class="card clickcard"><span class="chev">&#9656;</span><div class="tag">Conversational AI</div><h3>CineROI Copilot</h3><div class="reveal"><p>An assistant that explains any verdict in plain English and answers how-to questions, grounded in the demo&rsquo;s data, never making numbers up.</p></div></div>
+  </div>
+  <p class="lede" style="margin-top:1.6rem">The AI <b class="em">understands</b> the content and <b class="em">explains</b> the call, while the decision stays <b class="em">transparent and auditable</b>. That&rsquo;s what makes it safe to bet millions on.</p>
+</section>
+
+<!-- 10b OPEN THE PORTAL -->
+<section class="slide center">
+  <div class="kicker">See it for real</div>
+  <h2>Stop reading. Go click the actual product.</h2>
+  <p class="lede" style="margin-left:auto;margin-right:auto">Open the live demo portal in a new tab: the dashboard, instant valuation, the What-If Explorer you just drove, and the Copilot, all running.</p>
+  <a class="portal-btn" id="portalLink" href="#" target="_blank" rel="noopener">
+    <span class="pdot"></span> <span class="ptext">Open the live demo portal</span>
+    <span class="parrow">&#8599;</span>
+  </a>
+  <p class="portal-url" id="portalUrl"></p>
+</section>
+
+<!-- 11 CLOSE --><section class="slide center">
+  <div class="logo" style="font-size:1rem;margin-bottom:1.4rem"><span class="mark">&#9650;</span> CineROI<span class="em">&nbsp;AI</span></div>
+  <h1>Buy, haggle, or walk away, <br/><span class="em">with the numbers to back it up.</span></h1>
+  <p class="lede" style="margin-left:auto;margin-right:auto">Faster decisions. Defensible every time. Honest by design.</p>
+  <div class="closetags"><span class="tagline">Credit check for content deals</span><span class="dot">&middot;</span><span class="tagline">Deterministic &middot; Explainable &middot; Auditable</span></div>
+  <p style="margin-top:1.4rem;font-size:.9rem;color:var(--faint)">Want the full walkthrough? See the <a href="capabilities.html" style="color:var(--emerald);font-weight:600;text-decoration:none">complete capabilities tour &rsaquo;</a></p>
+</section>
+
+</div>
+<nav class="navbar" id="navbar" aria-label="Slide navigation">
+  <button class="nbtn" id="nHome" title="Back to start (Home)"><span class="ic">&#8962;</span>Home</button>
+  <span class="nsep"></span>
+  <button class="nbtn" id="nPrev" title="Previous (Left arrow)"><span class="ic">&#8249;</span></button>
+  <span class="ndots" id="nDots"></span>
+  <button class="nbtn" id="nNext" title="Next (Right arrow)"><span class="ic">&#8250;</span></button>
+  <span class="ncount" id="nCount">1 / 13</span>
+</nav>
+<div class="hint">&larr; &rarr; or use the bar &middot; click a dot to jump &middot; F = full screen</div>
+
+<script>
+  // ----- navigation -----
+  const slides=[...document.querySelectorAll('.slide')];
+  // ===== EDIT ME: where "Open the live demo portal" points =====
+  // Set this to the URL where the portal is reachable when you present:
+  //   - a permanent deployment  -> e.g. "https://demo.yourdomain.com"
+  //   - a local run             -> "http://localhost:3000"
+  //   - a live ngrok tunnel     -> paste the current https ngrok URL
+  // Leave it "" when sharing the deck as a file, so the button shows a
+  // "available during a live demo" note instead of a dead link.
+  const PORTAL_URL = "https://overlabor-stumbling-praising.ngrok-free.dev";
+  (function(){
+    const a=document.getElementById('portalLink');
+    const u=document.getElementById('portalUrl');
+    const IN_APP=new URLSearchParams(location.search).has('app');
+    if(IN_APP){ document.querySelectorAll('a[href$=".html"]').forEach(function(x){ x.setAttribute('href', x.getAttribute('href')+'?app=1'); }); }
+    const url=IN_APP ? location.origin+'/dashboard' : (PORTAL_URL||'').trim();
+    const temporary=!IN_APP && /ngrok|trycloudflare|localhost|127\.0\.0\.1/i.test(url);
+    if(!url){
+      // no live endpoint configured for this copy
+      if(a){ a.removeAttribute('href'); a.setAttribute('aria-disabled','true'); a.classList.add('disabled');
+        a.querySelector('.ptext')&&(a.querySelector('.ptext').textContent='Portal opens during a live demo'); }
+      if(u){ u.textContent='Ask the presenter for the live link, or run the stack locally at http://localhost:3000'; }
+      return;
+    }
+    if(a){ a.href=url; }
+    if(IN_APP){ const pt=a&&a.querySelector('.ptext'); if(pt){pt.textContent='Open the dashboard';} if(u){u.textContent='';} return; }
+    if(u){ u.innerHTML = '<span class="u">'+url+'</span>' + (temporary ? '<span class="disc">Live demo link. Only works while a demo is running; it may be offline later. If a browser warning appears, tap \u201cVisit Site\u201d to continue.</span>' : ''); }
+  })();
+  let i=0;
+  function show(n){
+    i=Math.max(0,Math.min(slides.length-1,n));
+    slides.forEach((s,k)=>s.classList.toggle('active',k===i));
+    document.getElementById('progress').style.width=((i+1)/slides.length*100)+'%';
+    runCounters(slides[i]);
+    syncNav();
+  }
+  function syncNav(){
+    const total=slides.length;
+    document.getElementById('nCount').textContent=(i+1)+' / '+total;
+    document.getElementById('nPrev').disabled=(i===0);
+    document.getElementById('nNext').disabled=(i===total-1);
+    document.querySelectorAll('.ndot').forEach((d,k)=>d.classList.toggle('on',k===i));
+  }
+  document.addEventListener('keydown',e=>{
+    const t=e.target.tagName;
+    if(t==='INPUT') return; // let the slider use arrow keys
+    if(e.key==='ArrowRight'||e.key==='PageDown'){e.preventDefault();show(i+1)}
+    else if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();show(i-1)}
+    else if(e.key==='Home')show(0); else if(e.key==='End')show(slides.length-1);
+    else if(e.key.toLowerCase()==='f'){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}
+  });
+
+  // ----- click to expand cards -----
+  document.querySelectorAll('.clickcard').forEach(c=>{
+    c.addEventListener('click',ev=>{ ev.stopPropagation(); c.classList.toggle('open'); });
+  });
+
+  // ----- tap / click to advance, and swipe on touch -----
+  // Tap the right side to go forward, the left side to go back. Works on both
+  // desktop (mouse click) and mobile (tap). Interactive things are ignored.
+  const IGNORE_NAV = '.clickcard,input,button,a,label,.tipbtn,.navbar,.hint,.portal-btn,.panel';
+  function navFromPoint(clientX, target){
+    if(target.closest(IGNORE_NAV)) return;        // let controls do their thing
+    if(clientX > window.innerWidth*0.55) show(i+1);
+    else if(clientX < window.innerWidth*0.45) show(i-1);
+    // middle 10% does nothing, so reading taps in the centre never jump
+  }
+
+  // Mouse (desktop): plain click navigates.
+  document.addEventListener('click',e=>{
+    if(e.pointerType==='touch') return;           // touch handled below (avoids double-fire)
+    navFromPoint(e.clientX, e.target);
+  });
+
+  // Touch: a quick, still tap advances; a clear horizontal flick swipes.
+  (function(){
+    let x0=null,y0=null,t0=0,onSlider=false,moved=false;
+    document.addEventListener('touchstart',e=>{
+      const t=e.touches[0]; x0=t.clientX; y0=t.clientY; t0=Date.now(); moved=false;
+      onSlider=!!e.target.closest('input[type=range]');
+    },{passive:true});
+    document.addEventListener('touchmove',e=>{
+      if(x0===null) return;
+      const t=e.touches[0];
+      if(Math.abs(t.clientX-x0)>10 || Math.abs(t.clientY-y0)>10) moved=true;
+    },{passive:true});
+    document.addEventListener('touchend',e=>{
+      if(x0===null){return;}
+      if(onSlider){x0=y0=null;return;}
+      const t=e.changedTouches[0];
+      const dx=t.clientX-x0, dy=t.clientY-y0, dt=Date.now()-t0;
+      const sx=x0; const target=e.target;
+      x0=y0=null;
+      // horizontal flick -> swipe
+      if(Math.abs(dx)>45 && Math.abs(dx)>Math.abs(dy)*1.3){
+        if(dx<0) show(i+1); else show(i-1);
+        return;
+      }
+      // barely moved + quick -> treat as a tap
+      if(!moved && dt<500){
+        navFromPoint(sx, target);
+      }
+    },{passive:true});
+  })();
+
+  // ----- the verdict machine (The Ledger) -----
+  // Sample-title anchors at $9.5M: CPVH 0.2375 (ceiling 0.18), LTV 2.90 (floor 3.2),
+  // payback 15mo (max 12), churn 1.60 (hurdle 1.5, fixed - title fact).
+  // CPVH and payback scale ~linearly with cost; LTV scales inversely with cost.
+  const BASE=9.5, CPVH0=0.2375, LTV0=2.90, PAY0=15, CHURN=1.60;
+  const CEIL=0.18, FLOOR=3.2, MAXPAY=12, HURDLE=1.5;
+  function fmtM(v){return '$'+v.toFixed(1)+'M'}
+  function setCost(v){document.getElementById('cost').value=v; update();}
+  function update(){
+    const cost=parseFloat(document.getElementById('cost').value);
+    const r=cost/BASE;
+    const cpvh=CPVH0*r;
+    const ltv=LTV0/r;
+    const pay=Math.max(1,Math.round(PAY0*r));
+    document.getElementById('costOut').textContent=fmtM(cost);
+    // checks
+    const cB=cpvh>CEIL, lB=ltv<FLOOR, pB=pay>MAXPAY, chB=CHURN<HURDLE;
+    function paint(valId,bId,valText,breached){
+      document.getElementById(valId).textContent=valText;
+      const b=document.getElementById(bId);
+      const prev=b.dataset.state;
+      const now=breached?'no':'ok';
+      b.textContent=breached?'BREACH':'PASS';
+      b.className='badge '+now;
+      if(prev && prev!==now){ b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop'); }
+      b.dataset.state=now;
+    }
+    paint('cpvhVal','cpvhB',cpvh.toFixed(2)+' vs 0.18',cB);
+    paint('ltvVal','ltvB',ltv.toFixed(2)+' vs 3.2',lB);
+    paint('churnVal','churnB',CHURN.toFixed(2)+' vs 1.5',chB);
+    paint('payVal','payB',pay+' vs 12 mo',pB);
+    // verdict: churn breach (non-correctable) -> PASS; else any price breach -> NEGOTIATE; else GREENLIGHT
+    const box=document.getElementById('verdict'), lab=document.getElementById('vlabel'), sub=document.getElementById('vsub'), story=document.getElementById('story');
+    let cls,label,s,note;
+    if(chB){cls='P';label='PASS';s='A problem no price can fix';note='Churn is below the hurdle: a <b class="rosec">structural</b> fail. No discount changes that, so it&rsquo;s a PASS regardless of price.';}
+    else if(cB||lB||pB){cls='N';label='NEGOTIATE HARD';s='Good title, wrong price';
+      note='At <b>'+fmtM(cost)+'</b> it still breaches on price. Keep dragging left; every breach here is <b class="amberc">fixable by paying less</b>.';}
+    else{cls='G';label='GREENLIGHT';s='All four checks pass, buy it';
+      note='At <b>'+fmtM(cost)+'</b> all four checks clear. This is the price where the deal makes sense. Your <b class="em">negotiation target</b>.';}
+    box.className='verdictbox '+cls; lab.textContent=label; sub.innerHTML=s; story.innerHTML=note;
+  }
+  // ----- animated count-up for stat numbers -----
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function runCounters(slide){
+    if(!slide) return;
+    slide.querySelectorAll('[data-count]').forEach(el=>{
+      if(el.dataset.done) return;
+      el.dataset.done='1';
+      const target=parseFloat(el.dataset.count);
+      const dec=parseInt(el.dataset.decimals||'0',10);
+      const pre=el.dataset.prefix||'', suf=el.dataset.suffix||'';
+      if(reduceMotion){ el.innerHTML=pre+target.toFixed(dec)+suf; return; }
+      const dur=1100, t0=performance.now();
+      function tick(now){
+        const p=Math.min(1,(now-t0)/dur);
+        const e=1-Math.pow(1-p,3); // easeOutCubic
+        el.innerHTML=pre+(target*e).toFixed(dec)+suf;
+        if(p<1) requestAnimationFrame(tick);
+        else el.innerHTML=pre+target.toFixed(dec)+suf;
+      }
+      requestAnimationFrame(tick);
+    });
+  }
+
+  // ----- deck-wide ambient particle field -----
+  if(!reduceMotion){
+    const fx=document.getElementById('fx');
+    const N=34;
+    for(let k=0;k<N;k++){
+      const s=document.createElement('span');
+      const size=2+Math.random()*7;
+      s.style.left=(Math.random()*100)+'%';
+      s.style.width=s.style.height=size+'px';
+      s.style.animationDuration=(11+Math.random()*13)+'s';
+      s.style.animationDelay=(-Math.random()*20)+'s';
+      s.style.opacity=(0.18+Math.random()*0.4).toFixed(2);
+      // a few sky-blue accents for depth
+      if(Math.random()<0.25) s.style.background='radial-gradient(circle,var(--sky),transparent 70%)';
+      fx.appendChild(s);
+    }
+    // cursor spotlight on hero (center) slides
+    window.addEventListener('pointermove',e=>{
+      const hero=slides[i];
+      if(!hero||!hero.classList.contains('center')) return;
+      hero.style.setProperty('--mx',e.clientX+'px');
+      hero.style.setProperty('--my',e.clientY+'px');
+    });
+  }
+  // ----- navigation bar wiring -----
+  (function(){
+    const dots=document.getElementById('nDots');
+    slides.forEach((_,k)=>{
+      const b=document.createElement('button');
+      b.className='ndot'; b.type='button';
+      b.title='Go to slide '+(k+1);
+      b.setAttribute('aria-label','Go to slide '+(k+1));
+      b.addEventListener('click',()=>show(k));
+      dots.appendChild(b);
+    });
+    document.getElementById('nHome').addEventListener('click',()=>show(0));
+    document.getElementById('nPrev').addEventListener('click',()=>show(i-1));
+    document.getElementById('nNext').addEventListener('click',()=>show(i+1));
+  })();
+  document.getElementById('cost').addEventListener('input',update);
+  update();
+  show(0);
+</script>
+</body>
+</html>

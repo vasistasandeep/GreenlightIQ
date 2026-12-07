@@ -211,7 +211,7 @@ is covered by property-based tests.
 - Default coefficients: `intercept 0.03`; asset offsets ORIGINAL_SERIES 0.35 / CO_PRODUCTION 0.45
   / ORIGINAL_FILM 0.15 / LICENSED_LIBRARY 0.00; `pedigree_weight 0.09`; `scale_weight 0.03`;
   `exclusivity_lift 0.25`; `telemetry_weight 0.005`; `genre_default 0.10`; `telemetry_neutral 50`.
-  These are Illustrative_Coefficients tuned to the five demo titles, not fitted to real data.
+  These are Illustrative_Coefficients tuned to the five canonical demo titles, not fitted to real data.
 
 > **Illustrative coefficients.** The default coefficients below are *tuned to the five demo
 > titles, not fitted to real subscriber-outcome data.* They are deliberately simple and
@@ -467,7 +467,7 @@ the seed generator engineers the drivers:
 - **Churn** is no longer a seed literal: the seed generator imports the Churn_Mitigation_Model
   (Section 6) and computes each title's `churn_reduction_pct` from its seeded features
   (pedigree / production scale / exclusivity / asset type / telemetry heat), so the stored
-  value equals a live recompute. The illustrative coefficients are tuned so the five titles
+  value equals a live recompute. The illustrative coefficients are tuned so the five canonical titles
   keep their verdicts: 3 GREENLIGHT (Aurora 2.11%, Monsoon 1.79%, Echoes 1.99%), 1 NEGOTIATE
   HARD (The Ledger 1.60%), 1 PASS (Vintage Reruns 0.81%, the only churn breach).
 
