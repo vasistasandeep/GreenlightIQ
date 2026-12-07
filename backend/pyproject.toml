@@ -24,8 +24,12 @@ dependencies = [
     # PostgreSQL async driver + pgvector
     "psycopg[binary,pool]>=3.1,<4.0",
     "pgvector>=0.3,<1.0",
-    # Async task queue + broker client
-    "celery>=5.4,<6.0",
+    # Async task queue + broker client. Celery 5.6+ and kombu 5.6+ require
+    # redis-py >= 6.1, which our redis<6 pin excludes; an unpinned upgrade to
+    # 5.7 crash-looped the worker. Keep these ranges together: verified working
+    # set is celery 5.5.x + kombu 5.5.x + redis-py 5.3.x.
+    "celery>=5.5,<5.6",
+    "kombu>=5.5,<5.6",
     "redis>=5.0,<6.0",
     # Document parsing (CSV/JSON/PDF ingestion)
     "pypdf>=4.2,<5.0",
