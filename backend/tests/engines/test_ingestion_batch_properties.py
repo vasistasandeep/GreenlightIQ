@@ -181,7 +181,7 @@ def _json_payload(records: list[dict[str, Any]]) -> bytes:
 # Record strategies: valid rows and each distinct invalid-row kind.
 # --------------------------------------------------------------------------- #
 def _valid_cost_str() -> st.SearchStrategy[str]:
-    """A cost string strictly inside the inclusive [0.01, 999999999.99] range."""
+    """A cost string strictly inside the inclusive [0.01, 999999999999.99] range."""
     return st.decimals(
         min_value=MIN_ACQUISITION_COST,
         max_value=MAX_ACQUISITION_COST,
@@ -244,7 +244,7 @@ def _out_of_range_cost_records(draw: st.DrawFn) -> dict[str, Any]:
         record["acquisition_cost_or_budget"] = draw(
             st.decimals(
                 min_value=MAX_ACQUISITION_COST + Decimal("0.01"),
-                max_value=Decimal("9999999999.99"),
+                max_value=Decimal("9999999999999.99"),
                 allow_nan=False,
                 allow_infinity=False,
                 places=2,

@@ -47,13 +47,20 @@ from app.core.config import get_settings
 from app.core.db import get_db_session
 from app.core.errors import (
     CredentialExpiredError,
+    ServiceCredentialNotPermittedError,
     UnauthenticatedError,
 )
+from app.core.rate_limit import RateLimiter, redis_url_for_rate_limit
 from app.core.security import (
     AuthError,
     JwtOidcProvider,
     SsoProvider,
     UserContext,
+)
+from app.core.service_auth import (
+    ServiceCaller,
+    ServiceCredentialVerifier,
+    build_service_verifier,
 )
 from app.engines.audit import AuditLogService
 from app.engines.auth import AuthService
@@ -104,9 +111,8 @@ def _extract_credential(
 ) -> tuple[str | None, bool]:
     """Return ``(credential, is_service)`` from the auth headers.
 
-    A ``Authorization: Bearer <token>`` header carries a user session token; an
-    ``X-Service-Credential`` header carries an internal service-to-service
-    credential (R19.5). The bearer token takes precedence when both are present.
+    Only ``Authorization: Bearer <token>`` (a user session token) is read here.
+    ``X-Service-Credential`` is rejected before this point (companion R16.5).
     """
     if authorization:
         scheme, _, token = authorization.partition(" ")
@@ -114,15 +120,7 @@ def _extract_credential(
             return token.strip(), False
         # A bare token without the Bearer scheme is still accepted.
         return authorization.strip(), False
-    if x_service_credential:
-        return x_service_credential.strip(), True
     return None, False
-
-
-#: Territories a service-credential actor is scoped to. Service integrations act
-#: with organization-wide read access; the user path remains the gate for
-#: confidential/territory-scoped data.
-_SERVICE_ROLE_TERRITORIES: tuple[str, ...] = ()
 
 
 async def get_current_user(
@@ -132,8 +130,9 @@ async def get_current_user(
 ) -> UserContext:
     """Authenticate the request and return the actor :class:`UserContext` (R19.3).
 
-    Resolves a user session token or an internal service credential, validating
-    it through the :class:`AuthService`. Authentication failures are translated
+    Resolves a user session token through the :class:`AuthService`. A request
+    presenting ``X-Service-Credential`` is refused (``403
+    SERVICE_CREDENTIAL_NOT_PERMITTED``, companion R16.5). Authentication failures are translated
     from the engine's :class:`~app.core.security.AuthError` into the shared error
     envelope: a missing/invalid credential â†’ ``401 UNAUTHENTICATED`` (R19.3); an
     expired/revoked one â†’ ``401 CREDENTIAL_EXPIRED`` (R19.6).
@@ -142,7 +141,11 @@ async def get_current_user(
         UnauthenticatedError: No or malformed credential was presented (R19.3).
         CredentialExpiredError: The credential is expired or revoked (R19.6).
     """
-    credential, is_service = _extract_credential(authorization, x_service_credential)
+    if x_service_credential is not None:
+        # Service credentials are valid only on Integration_API routes (R16.5).
+        raise ServiceCredentialNotPermittedError()
+
+    credential, _ = _extract_credential(authorization, None)
     if not credential:
         # DEV/DEMO ONLY: resolve a synthetic demo principal so the UI works
         # without a live SSO session. Gated to non-production and off by
@@ -166,20 +169,6 @@ async def get_current_user(
         raise UnauthenticatedError("Authentication is required.")
 
     try:
-        if is_service:
-            service_name = auth_service.authenticate_service(credential)
-            # Service callers act as a synthetic, least-surprising principal: a
-            # stable id derived from the service name and the data-analyst role
-            # (non-confidential read/ingest scope). Elevated actions still flow
-            # through user sessions.
-            from app.core.security import UserRole
-
-            return UserContext(
-                user_id=uuid.uuid5(uuid.NAMESPACE_URL, f"service:{service_name}"),
-                display_name=service_name,
-                role=UserRole.DATA_ANALYST,
-                authorized_territories=_SERVICE_ROLE_TERRITORIES,
-            )
         return await auth_service.validate(credential)
     except AuthError as exc:
         if exc.revoked_or_expired:
@@ -188,6 +177,63 @@ async def get_current_user(
 
 
 CurrentUser = Annotated[UserContext, Depends(get_current_user)]
+
+
+# --------------------------------------------------------------------------- #
+# Service callers (Integration_API only; companion R16)
+# --------------------------------------------------------------------------- #
+
+
+def get_service_verifier() -> ServiceCredentialVerifier:
+    """Return the service-credential verifier (overridable in tests)."""
+    return build_service_verifier()
+
+
+_rate_limiter: RateLimiter | None = None
+
+
+def get_rate_limiter() -> RateLimiter:
+    """Return the process-wide per-caller limiter (overridable in tests)."""
+    global _rate_limiter
+    if _rate_limiter is None:
+        settings = get_settings()
+        _rate_limiter = RateLimiter(
+            limit_per_minute=settings.integration_rate_limit_per_minute,
+            redis_url=redis_url_for_rate_limit(settings.broker_url),
+        )
+    return _rate_limiter
+
+
+async def get_service_caller(
+    verifier: Annotated[ServiceCredentialVerifier, Depends(get_service_verifier)],
+    limiter: Annotated[RateLimiter, Depends(get_rate_limiter)],
+    x_service_credential: Annotated[str | None, Header()] = None,
+    authorization: Annotated[str | None, Header()] = None,
+) -> ServiceCaller:
+    """Authenticate and rate-limit a service caller (R16.1, R16.3, R16.4, R16.8).
+
+    Accepts only ``X-Service-Credential``; a request carrying a bearer
+    ``Authorization`` header is refused. Failed authentication does not consume
+    rate-limit budget.
+
+    Raises:
+        UnauthenticatedError: Missing, invalid, revoked or non-allow-listed credential.
+        CredentialExpiredError: The credential is expired or revoked.
+        RateLimitedError: The caller exceeded its per-minute budget.
+    """
+    if authorization or not x_service_credential:
+        raise UnauthenticatedError("A service credential is required.")
+    try:
+        caller = verifier.verify(x_service_credential)
+    except AuthError as exc:
+        if exc.revoked_or_expired:
+            raise CredentialExpiredError(str(exc)) from exc
+        raise UnauthenticatedError(str(exc)) from exc
+    await limiter.check(caller.name)
+    return caller
+
+
+ServiceCallerDep = Annotated[ServiceCaller, Depends(get_service_caller)]
 
 
 def get_rbac_service() -> RBACService:
@@ -300,6 +346,10 @@ class SnapshotValuationInputProvider:
     """
 
     session: AsyncSession
+    #: Optional pin to one stored ``title_versions`` row (read-only retrieval by
+    #: version, companion R18.6). ``None`` (every existing caller) reads the
+    #: active version exactly as before.
+    title_version_id: uuid.UUID | None = None
 
     async def get_inputs(self, title_id: uuid.UUID) -> Any:
         from app.domain.churn import coerce_supplied
@@ -316,7 +366,13 @@ class SnapshotValuationInputProvider:
                 return None
             return parsed if parsed.is_finite() else None
 
-        active = await TitleVersionRepository(self.session).get_active(title_id)
+        versions = TitleVersionRepository(self.session)
+        if self.title_version_id is not None:
+            active = await versions.get(self.title_version_id)
+            if active is not None and active.title_id != title_id:
+                active = None
+        else:
+            active = await versions.get_active(title_id)
         snapshot: dict[str, Any] = (
             dict(active.source_snapshot)
             if active is not None and active.source_snapshot

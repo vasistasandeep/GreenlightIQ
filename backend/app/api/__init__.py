@@ -16,7 +16,16 @@ from __future__ import annotations
 
 from fastapi import APIRouter
 
-from app.api import backtest, market, quick_evaluate, titles, valuation
+from app.api import (
+    backtest,
+    companion,
+    integration,
+    market,
+    quick_evaluate,
+    reports,
+    titles,
+    valuation,
+)
 
 
 def get_core_router() -> APIRouter:
@@ -28,6 +37,9 @@ def get_core_router() -> APIRouter:
     router = APIRouter()
     router.include_router(titles.router)
     router.include_router(quick_evaluate.router)
+    router.include_router(companion.router)
+    router.include_router(reports.router)
+    router.include_router(integration.router)
     router.include_router(valuation.router)
     router.include_router(backtest.router)
     router.include_router(market.router)

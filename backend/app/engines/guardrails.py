@@ -652,10 +652,15 @@ class Guardrails_Engine:
             val = _ov(f)
             if val is not None:
                 driver_replacements[f] = Decimal(val)
-        # Scale monthly_margin by the cost ratio so payback stays coherent (R1.7).
-        driver_replacements["monthly_margin"] = (
-            Decimal(inputs.monthly_margin) * cost_ratio
-        )
+        # A direct monthly_margin override wins and is NOT cost-scaled; otherwise
+        # scale by the cost ratio so payback stays coherent (R1.7).
+        margin_override = _ov("monthly_margin")
+        if margin_override is not None:
+            driver_replacements["monthly_margin"] = Decimal(margin_override)
+        else:
+            driver_replacements["monthly_margin"] = (
+                Decimal(inputs.monthly_margin) * cost_ratio
+            )
         # Scale the milestone schedule by the same ratio (R1.7).
         driver_replacements["milestone_schedule"] = scale_milestones(
             inputs.milestone_schedule, cost_ratio

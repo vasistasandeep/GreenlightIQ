@@ -33,6 +33,8 @@ dependencies = [
     "redis>=5.0,<6.0",
     # Document parsing (CSV/JSON/PDF ingestion)
     "pypdf>=4.2,<5.0",
+    # Meeting pack PPTX generation (greenlighting-decision-companion)
+    "python-pptx>=1.0,<2.0",
     # Security stubs (JWT/session, password hashing)
     "pyjwt>=2.8,<3.0",
     "passlib[bcrypt]>=1.7,<2.0",
@@ -62,6 +64,9 @@ dev = [
 [tool.setuptools.packages.find]
 where = ["."]
 include = ["app*"]
+
+[tool.setuptools.package-data]
+"app.data" = ["deck_templates/*.json"]
 
 [tool.pytest.ini_options]
 asyncio_mode = "auto"

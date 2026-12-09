@@ -1,0 +1,14 @@
+{
+  "template_id": "default-v1",
+  "version": "1",
+  "master": null,
+  "slides": [
+    {"section": "SUMMARY",    "layout": "Title and Content", "title": "{{title_name}}"},
+    {"section": "GUARDRAILS", "layout": "Title and Content"},
+    {"section": "FINANCE",    "layout": "Title and Content"},
+    {"section": "CATEGORY",   "layout": "Title and Content"},
+    {"section": "ROUTING",    "layout": "Title and Content"},
+    {"section": "DRIVERS",    "layout": "Title and Content"},
+    {"section": "LINEAGE",    "layout": "Title Only"}
+  ]
+}

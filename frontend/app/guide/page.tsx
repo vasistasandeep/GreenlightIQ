@@ -241,7 +241,7 @@ const GLOSSARY: GlossaryGroup[] = [
     items: [
       { term: "Title Name", def: "The name of the content being evaluated (e.g. 'The Bengaluru Syndicate'). Required." },
       { term: "Asset Type", def: "The content category: ORIGINAL_SERIES, ORIGINAL_FILM, LICENSED_LIBRARY, or CO_PRODUCTION. Sets the CPVH ceiling." },
-      { term: "Cost & Currency / Asking Price", def: "The acquisition cost or production budget and its native currency. Range 0.01 to 999,999,999.99; normalized to USD before any check." },
+      { term: "Cost & Currency / Asking Price", def: "The acquisition cost or production budget and its native currency. Range 0.01 to 999,999,999,999.99 (e.g. 128 Cr, 1.5M, 500k); normalized to USD before any check." },
       { term: "Native Currency", def: "The currency the deal is quoted in: USD, INR, EUR, or GBP. Converted to USD using a dated exchange rate." },
       { term: "Target Territories", def: "The regions the title will be distributed in (India, North America, Europe, SE Asia, Global). Drives territory-weighted CPM/LTV." },
       { term: "Logline / Synopsis", def: "The narrative premise. Feeds feature extraction (Narrative DNA, affective tone). Required." },
@@ -353,6 +353,26 @@ const GLOSSARY: GlossaryGroup[] = [
       { term: "Batch Slate Ingestion", def: "Uploading a CSV/JSON catalog of titles in one go via the Asset Studio's Batch Slate tab, processed asynchronously with an accepted/rejected summary." },
       { term: "Pitch Auto-Fill", def: "Dropping a pitch/script PDF on the Asset Studio form to pre-fill the title, synopsis, genre, and budget for review - best-effort, never auto-submitted." },
       { term: "Shorthand Amount", def: "Analyst budget shorthand the cost field accepts: 12 Cr, 3 Lakh, 1.5M, 500k - expanded to a full number with a live preview." },
+    ],
+  },
+  {
+    group: "Decision Companion",
+    id: "companion",
+    blurb: "Finance figures, categories, routing and packs that sit alongside the verdict. All advisory.",
+    items: [
+      { term: "IRR", def: "Internal Rate of Return: the periodic rate at which the net present value of the title's cash flows is zero, shown annualized. From modeled cash flows it is illustrative, based on modeled cash flows. It can be blank with a reason code (e.g. no sign change in the cash flows, or no convergence)." },
+      { term: "Gross Margin", def: "(Revenue basis - normalized cost) / Revenue basis x 100, to two decimals. The revenue basis defaults to the modeled total value; from modeled figures it is illustrative, based on modeled cash flows." },
+      { term: "Variance", def: "How far the finalised figure departs from the CineROI benchmark: absolute (finalised - benchmark) and percentage (that difference / benchmark x 100). Blank when no finalised figure exists or the benchmark is zero." },
+      { term: "Premiere Categorisation", def: "A suggested A+ / A / B / C category from a 0-100 category score. The score is either supplied (e.g. a Programming total) or derived from guardrail results (fallback). Category minimums are illustrative, pending business confirmation." },
+      { term: "Raw / Cap / Final category", def: "The raw category comes from the uncapped score. For a fallback score the final category is the lower of the raw category and a verdict cap (NEGOTIATE HARD at most B, PASS is C, GREENLIGHT uncapped). A supplied score is never capped. The cap mapping is illustrative, pending business confirmation." },
+      { term: "Approval Routing Preview", def: "An advisory view of which approval tier a deal falls in (illustrative tiers around INR 5 Cr and INR 128 Cr, pending business confirmation) and who would approve. It records, enforces and blocks nothing." },
+      { term: "Benchmark Verdict", def: "The verdict from CineROI's own modeled inputs. It is always computed, is the saved verdict, and is never changed by finalised figures." },
+      { term: "Finalised-Figures Verdict", def: "A read-only verdict re-run with the finalised figures entered by FBP. Shown beside the Benchmark Verdict for comparison only; it never changes the saved verdict, deal stage or gate." },
+      { term: "Meeting Pack", def: "A PowerPoint deck for the Greenlighting meeting, generated from system data on the Committee view. The layout comes from a replaceable template." },
+      { term: "Gate Mode", def: "How the built-in CCO + CFO sign-off gate behaves. BUILT_IN (default) enforces it; ADVISORY reports outstanding roles without blocking, for use beside an external approval workflow. Set with CINEROI_GATE_MODE." },
+      { term: "Integration Interface", def: "A versioned, service-authenticated REST interface that lets an external greenlighting workflow submit a title and read back the benchmark, finance figures, category and routing preview. Retries are safe (idempotent)." },
+      { term: "REMODELED / FIGURES_ONLY", def: "How a later integration submission for the same title is handled. REMODELED: the modeling inputs changed, so the benchmark is re-derived and a new title version is added. FIGURES_ONLY: inputs are unchanged, so the saved benchmark is carried forward and only the new finalised figures are added." },
+      { term: "Illustrative label", def: "The text \"illustrative, based on modeled cash flows\" shown beside IRR and Gross Margin whose source is the benchmark. Figures supplied by FBP show their source (SUPPLIED) instead." },
     ],
   },
 ];
@@ -1323,6 +1343,102 @@ function FeaturesTab() {
         ]}
       />
 
+      <SectionHead note="Extra, role-shaped views beside the verdict. CineROI complements your external greenlighting workflow: routing is advisory only, and CineROI performs no approvals and no SAP integration.">
+        Decision Companion: Stakeholder Views
+      </SectionHead>
+      <HowTo
+        title="Read IRR, Gross Margin and Variance"
+        where="Title page - Stakeholder Views - Business Head"
+        what="The Business Head view shows return and profitability figures next to the verdict, with Variance showing how finalised numbers depart from the CineROI benchmark."
+        steps={[
+          <>Open a title and click the <span className="font-medium text-slate-100">Stakeholder Views</span> tab, then find the <span className="font-medium text-slate-100">Business Head view</span>.</>,
+          <><span className="text-slate-100">IRR</span> is the annualized rate at which the title&apos;s cash flows break even in present-value terms. <span className="text-slate-100">Gross Margin</span> is revenue less cost, as a percentage of revenue.</>,
+          <>Look at the label beside each figure. <span className="font-medium text-slate-100">&quot;illustrative, based on modeled cash flows&quot;</span> means the figure comes from CineROI&apos;s modeled cash flows, not from finalised numbers. A figure FBP supplied shows its source (SUPPLIED) instead.</>,
+          <>If a figure is blank, read the reason code next to it. A blank is never a zero.</>,
+          <>Read the Variance table: finalised minus benchmark, in absolute terms and as a percentage of the benchmark. It stays blank until finalised figures are entered.</>,
+        ]}
+        tip={<>The horizon, revenue basis and other finance defaults are illustrative, pending business confirmation. They live in configuration, so the Business can change them without a code change.</>}
+      />
+      <HowTo
+        title="Read the suggested Premiere Categorisation"
+        where="Title page - Stakeholder Views - Programming"
+        what="A consistent A+ / A / B / C starting point for Programming, with the working shown."
+        steps={[
+          <>Open the <span className="font-medium text-slate-100">Programming view</span> in the Stakeholder Views tab.</>,
+          <>Read the category score (0-100), the thresholds, and whether the score is <span className="text-slate-100">SUPPLIED</span> (entered, e.g. a Programming total) or <span className="text-slate-100">FALLBACK</span> (derived from guardrail results).</>,
+          <>Follow the chain: raw category (from the uncapped score), the verdict cap that applied (or none), then the final category.</>,
+          <>For a FALLBACK score the final category is capped by the benchmark verdict: NEGOTIATE HARD at most B, PASS becomes C, GREENLIGHT is uncapped. A SUPPLIED score is never capped.</>,
+        ]}
+        tip={<>The category minimums (A+ 85, A 70, B 55) and the verdict caps are illustrative, pending business confirmation. The cap never changes the verdict or the uncapped score.</>}
+      />
+      <HowTo
+        title="See the advisory approval-routing preview"
+        where="Title page - Stakeholder Views - Committee"
+        what="Shows which approval tier a deal falls in and who would approve, so the Committee can prepare. It is advice only."
+        steps={[
+          <>Open the <span className="font-medium text-slate-100">Committee view</span> in the Stakeholder Views tab.</>,
+          <>Read the tier, the INR amount compared against the tier bounds, and the exchange rate and date used. The illustrative tiers are around INR 5 Cr and INR 128 Cr.</>,
+          <>Use it to see who is expected to decide. Nothing is approved, recorded or blocked by this preview.</>,
+        ]}
+        tip={<>The tier bounds are illustrative, pending business confirmation. Approvals happen in your external workflow; CineROI has no approval step and no SAP integration.</>}
+      />
+      <HowTo
+        title="Compare the Benchmark Verdict with the Finalised-Figures Verdict"
+        where="Title page - Stakeholder Views - FBP"
+        what="See whether the figures locked by finance change the recommendation, side by side."
+        steps={[
+          <>Open the <span className="font-medium text-slate-100">FBP</span> view. Only CONTENT_BUYER, CHIEF_CONTENT_OFFICER and CFO roles can enter finalised figures; everyone else can read.</>,
+          <>Enter the finalised figures in the form and save them.</>,
+          <>Read the benchmark-versus-finalised table (with Variance), then the side-by-side verdict comparison with per-check differences.</>,
+          <>The Business Head view also shows both verdicts.</>,
+        ]}
+        tip={<>The comparison is read-only. The Benchmark Verdict stays the saved verdict, and the comparison never changes the recommendation, the deal stage or the sign-off gate.</>}
+      />
+      <HowTo
+        title="Generate the Meeting Pack"
+        where="Title page - Stakeholder Views - Committee"
+        what="Download a PowerPoint deck for the Greenlighting meeting, built from the title's data."
+        steps={[
+          <>Open the <span className="font-medium text-slate-100">Committee view</span>.</>,
+          <>Click <span className="font-medium text-slate-100">Download Meeting Pack</span>. The button reads &quot;Preparing...&quot; while the deck is built.</>,
+          <>Open the downloaded PPTX. IRR and Gross Margin carry the same illustrative label as on screen, and the pack is stamped with the model version.</>,
+        ]}
+        tip={<>The slide layout comes from a replaceable template, so the organisation&apos;s official layout can be adopted later.</>}
+      />
+      <HowTo
+        title="Read the Decision Companion section in the Greenlight Memo"
+        where="Title page - Export"
+        what="The printable memo now carries the companion figures next to the existing content."
+        steps={[
+          <>Click <span className="font-medium text-slate-100">Export Greenlight Memo (PDF)</span> as usual.</>,
+          <>Find the <span className="font-medium text-slate-100">Decision Companion</span> section: IRR and Gross Margin with their labels, the suggested category, and the routing preview.</>,
+        ]}
+      />
+      <HowTo
+        title="Read the funnel, accuracy and turnaround reports"
+        where="Reports page"
+        what="Assurance reports on how titles progress, how accurate predictions are, and how long decisions take."
+        steps={[
+          <>Open <Link href="/reports" className="text-emerald-400 underline">Reports</Link> from the top navigation.</>,
+          <><span className="font-medium text-slate-100">Funnel:</span> a count of titles for each verdict and deal stage, with each verdict&apos;s share of the total.</>,
+          <><span className="font-medium text-slate-100">Accuracy:</span> predicted versus actual per period, with MAPE. Switch between monthly and quarterly. Only titles with backtest ground truth are included.</>,
+          <><span className="font-medium text-slate-100">Turnaround and ageing:</span> median, P90, min and max time per stage, plus how long titles have sat in their current stage.</>,
+          <>Read the coverage note: turnaround comes from deal-stage-transition audit entries only, so stages without those entries are not counted.</>,
+        ]}
+        tip={<>Each report is stamped with the model version used, so any figure can be traced later.</>}
+      />
+      <HowTo
+        title="Understand re-modelling on a changed submission"
+        where="Integration Interface (for integrators)"
+        what="When a workflow resubmits a title, CineROI decides whether the benchmark is stale."
+        steps={[
+          <>If the modeling inputs (such as cost or title fields) changed, the path is <span className="font-medium text-slate-100">REMODELED</span>: inputs are re-derived, a new title version is added and the verdict is re-run. Earlier versions stay retrievable.</>,
+          <>If the modeling inputs are unchanged, the path is <span className="font-medium text-slate-100">FIGURES_ONLY</span>: the saved benchmark is carried forward and only the new finalised figures or Programming score are added.</>,
+          <>A figure omitted from a later submission is carried forward from the earlier version. An exact repeat of a stored submission returns the stored response.</>,
+        ]}
+        tip={<>Gate Mode defaults to BUILT_IN. Set CINEROI_GATE_MODE to ADVISORY when an external workflow owns approvals; outstanding roles are then reported without blocking.</>}
+      />
+
       <SectionHead note="A self-running interactive deck that walks anyone through the product.">
         Share &amp; present
       </SectionHead>
@@ -1375,6 +1491,7 @@ const GLOSSARY_ORDER = [
   "governance",
   "model",
   "platform",
+  "companion",
 ] as const;
 
 const GLOSSARY_ORDERED: GlossaryGroup[] = [...GLOSSARY].sort(

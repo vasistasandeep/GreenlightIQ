@@ -24,7 +24,9 @@ if str(_BACKEND_DIR) not in sys.path:
 config = context.config
 
 if config.config_file_name is not None:
-    fileConfig(config.config_file_name)
+    # Keep loggers created before migrations run (e.g. app loggers when alembic
+    # is invoked in-process by tests) enabled.
+    fileConfig(config.config_file_name, disable_existing_loggers=False)
 
 
 def _database_url() -> str:

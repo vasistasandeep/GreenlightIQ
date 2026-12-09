@@ -149,3 +149,67 @@ describe("Guide Presentations tab", () => {
     );
   });
 });
+
+describe("Guide Decision Companion content (R21.1-21.3)", () => {
+  it("renders the Decision Companion section and all 8 recipes in Features & How-To", () => {
+    render(<GuidePage />);
+    fireEvent.click(tab("Features & How-To"));
+
+    expect(screen.getByText("Decision Companion: Stakeholder Views")).toBeInTheDocument();
+    [
+      "Read IRR, Gross Margin and Variance",
+      "Read the suggested Premiere Categorisation",
+      "See the advisory approval-routing preview",
+      "Compare the Benchmark Verdict with the Finalised-Figures Verdict",
+      "Generate the Meeting Pack",
+      "Read the Decision Companion section in the Greenlight Memo",
+      "Read the funnel, accuracy and turnaround reports",
+      "Understand re-modelling on a changed submission",
+    ].forEach((title) => expect(screen.getByText(title)).toBeInTheDocument());
+  });
+
+  it("shows the illustrative labels and the re-modelling / Gate Mode content", () => {
+    render(<GuidePage />);
+    fireEvent.click(tab("Features & How-To"));
+
+    expect(
+      screen.getAllByText(/illustrative, based on modeled cash flows/).length,
+    ).toBeGreaterThan(0);
+    expect(
+      screen.getAllByText(/illustrative, pending business confirmation/).length,
+    ).toBeGreaterThan(0);
+    expect(screen.getAllByText("REMODELED").length).toBeGreaterThan(0);
+    expect(screen.getAllByText("FIGURES_ONLY").length).toBeGreaterThan(0);
+    expect(screen.getByText(/Gate Mode defaults to BUILT_IN/)).toBeInTheDocument();
+  });
+
+  it("keeps the Presentations tab available", () => {
+    render(<GuidePage />);
+    expect(tab("Presentations")).toBeInTheDocument();
+  });
+
+  it("lists the Decision Companion glossary group and its terms", () => {
+    render(<GuidePage />);
+    fireEvent.click(tab("Glossary"));
+
+    expect(
+      screen.getByRole("heading", { name: "Decision Companion" }),
+    ).toBeInTheDocument();
+    [
+      "IRR",
+      "Gross Margin",
+      "Variance",
+      "Premiere Categorisation",
+      "Approval Routing Preview",
+      "Benchmark Verdict",
+      "Finalised-Figures Verdict",
+      "Meeting Pack",
+      "Gate Mode",
+      "Integration Interface",
+      "REMODELED / FIGURES_ONLY",
+      "Illustrative label",
+    ].forEach((term) =>
+      expect(screen.getByText(term, { selector: "dt" })).toBeInTheDocument(),
+    );
+  });
+});

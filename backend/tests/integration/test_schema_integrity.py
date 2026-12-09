@@ -226,8 +226,15 @@ def test_acquisition_cost_rejects_zero(conn: "psycopg.Connection") -> None:
 def test_acquisition_cost_rejects_above_upper_bound(conn: "psycopg.Connection") -> None:
     """R17.4 (range CHECK): acquisition cost above the ceiling is rejected."""
     with pytest.raises((pg_errors.CheckViolation, pg_errors.NumericValueOutOfRange)):
-        _insert_title(conn, acquisition_cost="1000000000.00")
+        _insert_title(conn, acquisition_cost="1000000000000.00")
     conn.rollback()
+
+
+def test_acquisition_cost_accepts_upper_cap(conn: "psycopg.Connection") -> None:
+    """R22.1: the Native_Cost_Cap itself and a 128 Cr INR amount are accepted."""
+    for cost in ("999999999999.99", "1280000000.00"):
+        assert isinstance(_insert_title(conn, acquisition_cost=cost), uuid.UUID)
+        conn.rollback()
 
 
 def test_acquisition_cost_accepts_boundary(conn: "psycopg.Connection") -> None:

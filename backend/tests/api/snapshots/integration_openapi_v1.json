@@ -1,0 +1,1350 @@
+{
+  "human_operations": [
+    "GET /api/v1/audit/lineage/{subject_id}",
+    "GET /api/v1/auth/session",
+    "GET /api/v1/dashboard/summary",
+    "GET /api/v1/decisions/{decision_id}/finalization",
+    "GET /api/v1/jobs/{job_id}",
+    "GET /api/v1/market/telemetry",
+    "GET /api/v1/models/versions",
+    "GET /api/v1/models/versions/{model_version_id}",
+    "GET /api/v1/titles/{title_id}/companion",
+    "GET /api/v1/titles/{title_id}/deal-stage",
+    "GET /api/v1/titles/{title_id}/versions",
+    "GET /api/v1/valuation/{title_id}",
+    "GET /api/v1/valuation/{title_id}/comps",
+    "GET /api/v1/valuation/{title_id}/decision",
+    "GET /health",
+    "PATCH /api/v1/titles/{title_id}/deal-stage",
+    "POST /api/v1/auth/login",
+    "POST /api/v1/auth/logout",
+    "POST /api/v1/backtest/audit",
+    "POST /api/v1/calibration/apply",
+    "POST /api/v1/chat",
+    "POST /api/v1/decisions/{decision_id}/approve",
+    "POST /api/v1/decisions/{decision_id}/demo-sign-off",
+    "POST /api/v1/decisions/{decision_id}/override",
+    "POST /api/v1/decisions/{decision_id}/reject",
+    "POST /api/v1/jobs/{job_id}/retry",
+    "POST /api/v1/models/versions/{model_version_id}/activate",
+    "POST /api/v1/titles/ingest",
+    "POST /api/v1/titles/parse-pitch",
+    "POST /api/v1/titles/quick-evaluate",
+    "POST /api/v1/titles/{title_id}/companion/inputs",
+    "POST /api/v1/valuation/calculate",
+    "POST /api/v1/valuation/{title_id}/what-if"
+  ],
+  "paths": {
+    "/api/v1/integration/v1/titles/{external_id}/evaluation": {
+      "get": {
+        "parameters": [
+          {
+            "in": "path",
+            "name": "external_id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "title_version",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-service-credential",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IntegrationResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "integration"
+        ]
+      }
+    },
+    "/api/v1/integration/v1/titles/{external_id}/evaluations": {
+      "post": {
+        "parameters": [
+          {
+            "in": "path",
+            "name": "external_id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-service-credential",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IntegrationEvaluationRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IntegrationResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "integration"
+        ]
+      }
+    }
+  },
+  "schemas": {
+    "BenchmarkVerdictOut": {
+      "properties": {
+        "checks": {
+          "items": {
+            "$ref": "#/components/schemas/GuardrailCheckOut"
+          },
+          "type": "array"
+        },
+        "source": {
+          "const": "BENCHMARK",
+          "default": "BENCHMARK",
+          "type": "string"
+        },
+        "target_purchase_ceiling_usd": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "verdict": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "verdict"
+      ],
+      "type": "object"
+    },
+    "CategoryOut": {
+      "properties": {
+        "applied_cap": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "cap_label": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "label": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "raw_category": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "score": {
+          "type": "string"
+        },
+        "score_source": {
+          "enum": [
+            "SUPPLIED",
+            "FALLBACK"
+          ],
+          "type": "string"
+        },
+        "suggestion": {
+          "default": true,
+          "type": "boolean"
+        },
+        "thresholds": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "type": "object"
+        },
+        "value": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "value",
+        "score",
+        "score_source"
+      ],
+      "type": "object"
+    },
+    "ErrorEnvelope": {
+      "properties": {
+        "details": {
+          "anyOf": [
+            {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "error_code": {
+          "type": "string"
+        },
+        "message": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "error_code",
+        "message"
+      ],
+      "type": "object"
+    },
+    "FigureOut": {
+      "properties": {
+        "source": {
+          "enum": [
+            "BENCHMARK",
+            "FINALISED"
+          ],
+          "type": "string"
+        },
+        "value": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "source"
+      ],
+      "type": "object"
+    },
+    "FinalisedFiguresIn": {
+      "properties": {
+        "churn_reduction_pct": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "cost": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "currency": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "monthly_margin": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "projected_viewing_hours": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "revenue": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "type": "object"
+    },
+    "FinanceOut": {
+      "properties": {
+        "cost_usd": {
+          "$ref": "#/components/schemas/FigureOut"
+        },
+        "finalised": {
+          "anyOf": [
+            {
+              "$ref": "#/components/schemas/FinanceSideOut"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "gross_margin_pct": {
+          "$ref": "#/components/schemas/GrossMarginOut"
+        },
+        "irr": {
+          "$ref": "#/components/schemas/IrrOut"
+        },
+        "revenue_basis": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "revenue_basis_usd": {
+          "$ref": "#/components/schemas/FigureOut"
+        },
+        "variance": {
+          "additionalProperties": {
+            "$ref": "#/components/schemas/VarianceOut"
+          },
+          "type": "object"
+        }
+      },
+      "required": [
+        "cost_usd",
+        "revenue_basis_usd",
+        "gross_margin_pct",
+        "irr"
+      ],
+      "type": "object"
+    },
+    "FinanceSideOut": {
+      "properties": {
+        "cost_usd": {
+          "$ref": "#/components/schemas/FigureOut"
+        },
+        "gross_margin_pct": {
+          "$ref": "#/components/schemas/GrossMarginOut"
+        },
+        "irr": {
+          "$ref": "#/components/schemas/IrrOut"
+        },
+        "revenue_basis_usd": {
+          "$ref": "#/components/schemas/FigureOut"
+        }
+      },
+      "required": [
+        "cost_usd",
+        "revenue_basis_usd",
+        "gross_margin_pct",
+        "irr"
+      ],
+      "type": "object"
+    },
+    "GateOut": {
+      "properties": {
+        "mode": {
+          "default": "BUILT_IN",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "GrossMarginOut": {
+      "properties": {
+        "figure_source": {
+          "anyOf": [
+            {
+              "enum": [
+                "BENCHMARK",
+                "SUPPLIED"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "label": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "reason_code": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "source": {
+          "enum": [
+            "BENCHMARK",
+            "FINALISED"
+          ],
+          "type": "string"
+        },
+        "value": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "source"
+      ],
+      "type": "object"
+    },
+    "GuardrailCheckOut": {
+      "properties": {
+        "breached": {
+          "type": "boolean"
+        },
+        "computed_value": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "correctable": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "name": {
+          "type": "string"
+        },
+        "passed": {
+          "type": "boolean"
+        },
+        "shortfall_magnitude": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "threshold": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "name",
+        "passed",
+        "breached"
+      ],
+      "type": "object"
+    },
+    "IntegrationEvaluationRequest": {
+      "additionalProperties": false,
+      "properties": {
+        "asset_type": {
+          "type": "string"
+        },
+        "buzz_level": {
+          "anyOf": [
+            {
+              "enum": [
+                "LOW",
+                "MEDIUM",
+                "HIGH"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "churn_reduction_pct": {
+          "anyOf": [
+            {
+              "maximum": 100.0,
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "content_format": {
+          "anyOf": [
+            {
+              "maxLength": 64,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "cost": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "number"
+            }
+          ]
+        },
+        "currency": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "external_id": {
+          "maxLength": 200,
+          "minLength": 1,
+          "type": "string"
+        },
+        "finalised_figures": {
+          "anyOf": [
+            {
+              "$ref": "#/components/schemas/FinalisedFiguresIn"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "franchise_order": {
+          "anyOf": [
+            {
+              "minimum": 1.0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "genre_tag": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "is_exclusive": {
+          "default": false,
+          "type": "boolean"
+        },
+        "is_franchise": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "license_duration_months": {
+          "anyOf": [
+            {
+              "minimum": 1.0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "parent_completion_rate": {
+          "anyOf": [
+            {
+              "maximum": 1.0,
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "parent_title_viewing_hours": {
+          "anyOf": [
+            {
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "production_stage": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "programming_total_score": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "projected_viewing_hours": {
+          "anyOf": [
+            {
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "release_month": {
+          "anyOf": [
+            {
+              "maximum": 12.0,
+              "minimum": 1.0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "release_window": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "source_ip_provenance": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "synopsis": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "talent_pedigree_score": {
+          "anyOf": [
+            {
+              "maximum": 10.0,
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "target_territories": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "title_name": {
+          "maxLength": 500,
+          "minLength": 1,
+          "type": "string"
+        },
+        "vernacular_track_count": {
+          "anyOf": [
+            {
+              "minimum": 1.0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "viewing_hours_unit": {
+          "default": "hours",
+          "enum": [
+            "hours",
+            "minutes",
+            "seconds"
+          ],
+          "type": "string"
+        }
+      },
+      "required": [
+        "external_id",
+        "title_name",
+        "asset_type",
+        "cost"
+      ],
+      "type": "object"
+    },
+    "IntegrationResponse": {
+      "properties": {
+        "api_version": {
+          "const": "1",
+          "default": "1",
+          "type": "string"
+        },
+        "benchmark_verdict": {
+          "$ref": "#/components/schemas/BenchmarkVerdictOut"
+        },
+        "category": {
+          "anyOf": [
+            {
+              "$ref": "#/components/schemas/CategoryOut"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "config_applied": {
+          "additionalProperties": true,
+          "type": "object"
+        },
+        "external_id": {
+          "type": "string"
+        },
+        "figure_sources": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "type": "object"
+        },
+        "finance": {
+          "anyOf": [
+            {
+              "$ref": "#/components/schemas/FinanceOut"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "gate": {
+          "$ref": "#/components/schemas/GateOut"
+        },
+        "links": {
+          "$ref": "#/components/schemas/LinksOut"
+        },
+        "model_version_stamp": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "routing_preview": {
+          "anyOf": [
+            {
+              "$ref": "#/components/schemas/RoutingPreviewOut"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "section_errors": {
+          "additionalProperties": {
+            "$ref": "#/components/schemas/SectionErrorOut"
+          },
+          "type": "object"
+        },
+        "title_id": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "title_version": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "title_version_id": {
+          "anyOf": [
+            {
+              "format": "uuid",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "verdict_comparison": {
+          "anyOf": [
+            {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "external_id",
+        "title_id",
+        "model_version_stamp",
+        "benchmark_verdict"
+      ],
+      "type": "object"
+    },
+    "IrrOut": {
+      "properties": {
+        "annual": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "candidate_rates": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "detail": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "figure_source": {
+          "anyOf": [
+            {
+              "enum": [
+                "BENCHMARK",
+                "SUPPLIED"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "label": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "monthly": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "reason_code": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "source": {
+          "enum": [
+            "BENCHMARK",
+            "FINALISED"
+          ],
+          "type": "string"
+        }
+      },
+      "required": [
+        "source"
+      ],
+      "type": "object"
+    },
+    "LinksOut": {
+      "properties": {
+        "greenlight_memo": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "meeting_pack": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "type": "object"
+    },
+    "RoutingPreviewOut": {
+      "properties": {
+        "inr_amount": {
+          "type": "string"
+        },
+        "label": {
+          "type": "string"
+        },
+        "lower_inr": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "rate": {
+          "type": "string"
+        },
+        "rate_date": {
+          "format": "date",
+          "type": "string"
+        },
+        "rate_source": {
+          "type": "string"
+        },
+        "steps": {
+          "items": {
+            "$ref": "#/components/schemas/RoutingStepOut"
+          },
+          "type": "array"
+        },
+        "tier": {
+          "type": "string"
+        },
+        "upper_inr": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "tier",
+        "inr_amount",
+        "rate",
+        "rate_date",
+        "rate_source",
+        "label"
+      ],
+      "type": "object"
+    },
+    "RoutingStepOut": {
+      "properties": {
+        "kind": {
+          "type": "string"
+        },
+        "role_label": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "role_label",
+        "kind"
+      ],
+      "type": "object"
+    },
+    "SectionErrorOut": {
+      "properties": {
+        "code": {
+          "type": "string"
+        },
+        "details": {
+          "anyOf": [
+            {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "message": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "code",
+        "message"
+      ],
+      "type": "object"
+    },
+    "VarianceOut": {
+      "properties": {
+        "absolute": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "percent": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "reason_code": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "type": "object"
+    }
+  }
+}

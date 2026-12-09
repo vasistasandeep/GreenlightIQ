@@ -62,11 +62,14 @@ __all__ = [
     "ConflictError",
     "OptimisticLockError",
     "StaleVersionError",
+    "ValuationNotCompletedError",
     "ApprovalsPendingError",
     "UnauthenticatedError",
     "CredentialExpiredError",
     "ForbiddenError",
     "ForbiddenOverrideError",
+    "ServiceCredentialNotPermittedError",
+    "RateLimitedError",
     "register_exception_handlers",
 ]
 
@@ -244,6 +247,23 @@ class OptimisticLockError(ConflictError):
 StaleVersionError = OptimisticLockError
 
 
+class ValuationNotCompletedError(ConflictError):
+    """The title has no completed valuation to build a Meeting_Pack from (R9.9)."""
+
+    error_code = "VALUATION_NOT_COMPLETED"
+    default_message = "The title has no completed valuation."
+
+
+class IdempotencyConflictError(ConflictError):
+    """A Request_Key was reused with a different payload (companion R17.3)."""
+
+    error_code = "IDEMPOTENCY_CONFLICT"
+    default_message = (
+        "This Idempotency-Key was already used for this External_ID with a "
+        "different payload."
+    )
+
+
 class ApprovalsPendingError(ConflictError):
     """Finalization was attempted while required approvals remain outstanding (R20.5).
 
@@ -297,6 +317,34 @@ class ForbiddenOverrideError(ForbiddenError):
     default_message = "Your role is not permitted to perform this override."
 
 
+class ServiceCredentialNotPermittedError(ForbiddenError):
+    """A service credential was presented on a human-user route (companion R16.5)."""
+
+    error_code = "SERVICE_CREDENTIAL_NOT_PERMITTED"
+    default_message = "Service credentials are not permitted on this route."
+
+
+# --- 429 Too Many Requests ------------------------------------------------ #
+
+
+class RateLimitedError(AppError):
+    """A service caller exceeded its per-minute request budget (companion R16.8)."""
+
+    status_code = status.HTTP_429_TOO_MANY_REQUESTS
+    error_code = "RATE_LIMITED"
+    default_message = "Rate limit exceeded. Retry after the indicated delay."
+
+    def __init__(
+        self,
+        message: str | None = None,
+        *,
+        retry_after: int = 1,
+        details: dict[str, Any] | None = None,
+    ) -> None:
+        self.retry_after = max(1, int(retry_after))
+        super().__init__(message, details=details)
+
+
 # ---------------------------------------------------------------------------
 # FastAPI handler registration
 # ---------------------------------------------------------------------------
@@ -331,7 +379,11 @@ def register_exception_handlers(app: FastAPI) -> None:
             log.error("app_error", error_code=exc.error_code, message=exc.message)
         else:
             log.info("app_error", error_code=exc.error_code, status=exc.status_code)
-        return _envelope_response(exc.status_code, exc.to_envelope())
+        response = _envelope_response(exc.status_code, exc.to_envelope())
+        retry_after = getattr(exc, "retry_after", None)
+        if retry_after is not None:
+            response.headers["Retry-After"] = str(retry_after)
+        return response
 
     @app.exception_handler(RequestValidationError)
     async def _handle_request_validation(
@@ -343,6 +395,22 @@ def register_exception_handlers(app: FastAPI) -> None:
             details={"errors": jsonable_encoder(exc.errors())},
         )
         return _envelope_response(status.HTTP_422_UNPROCESSABLE_ENTITY, envelope)
+
+    from app.domain.companion_config import CompanionConfigError
+
+    @app.exception_handler(CompanionConfigError)
+    async def _handle_companion_config(
+        _request: Request, exc: CompanionConfigError
+    ) -> JSONResponse:
+        # Fail closed (R5.5, R6.4, R7.8, R8.7): an invalid companion block never
+        # falls back to defaults. Only companion code raises this error.
+        log.error("companion_config_invalid", message=str(exc))
+        envelope = ErrorEnvelope(
+            error_code="COMPANION_CONFIG_INVALID",
+            message="The active companion configuration is invalid.",
+            details={"reason": str(exc)},
+        )
+        return _envelope_response(status.HTTP_500_INTERNAL_SERVER_ERROR, envelope)
 
     @app.exception_handler(Exception)
     async def _handle_unexpected(_request: Request, exc: Exception) -> JSONResponse:

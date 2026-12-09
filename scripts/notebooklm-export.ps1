@@ -30,8 +30,8 @@ $outDir   = Join-Path $repoRoot "notebooklm-export"
 # Collect tracked .md files, excluding tooling noise.
 Push-Location $repoRoot
 try {
-    $files = @(git ls-files "*.md" "*.csv") |
-        Where-Object { $_ -notmatch "pytest_cache" -and $_ -notmatch "node_modules" }
+    $files = @(git ls-files --cached --others --exclude-standard "*.md" "*.csv") |
+        Where-Object { $_ -notmatch "pytest_cache" -and $_ -notmatch "node_modules" -and $_ -notmatch "^Alter_req/" -and $_ -notmatch "Executive_Briefing|Productionization_Roadmap" -and $_ -ne "tasks.md" }
 }
 finally {
     Pop-Location

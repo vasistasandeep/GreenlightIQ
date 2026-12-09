@@ -27,7 +27,7 @@ const CSV_TEMPLATE_HINTS = [
   "# Remove these # hint lines or leave them (they are ignored on import). Keep the header row below.",
   "# title_name            Required. The title.",
   "# asset_type            ORIGINAL_SERIES | ORIGINAL_FILM | LICENSED_LIBRARY | CO_PRODUCTION. Blank -> LICENSED_LIBRARY.",
-  "# acquisition_cost_or_budget  Required. Native-currency amount, 0.01 .. 999999999.99.",
+  "# acquisition_cost_or_budget  Required. Native-currency amount, 0.01 .. 999999999999.99 (e.g. 128 Cr, 1.5M, 500k).",
   "# native_currency       USD | INR | EUR | GBP. Blank -> USD.",
   "# target_territories    Semicolon-delimited, e.g. IN;SEA (use ; not , so it stays in one cell).",
   "# genre_tag             Free text, e.g. cricket, drama, documentary. Drives the genre churn driver.",

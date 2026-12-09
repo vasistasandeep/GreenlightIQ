@@ -838,3 +838,246 @@ export interface ChatResponse {
   /** Suggested next questions the UI renders as one-click chips. */
   follow_ups?: string[];
 }
+
+// ---------------------------------------------------------------------------
+// Greenlighting Decision Companion (additive). Decimal strings from the backend
+// are normalised to `number | null` by the API client; null is never coerced to 0.
+// ---------------------------------------------------------------------------
+
+/** Where a finance figure came from: modeled cash flows or supplied/finalised input. */
+export type FigureSourceKind = "BENCHMARK" | "SUPPLIED";
+
+/** Source label for a guardrail input figure. */
+export type InputFigureSource = "SUPPLIED" | "FITTED" | "FALLBACK";
+
+export type PremiereCategoryValue = "A_PLUS" | "A" | "B" | "C";
+
+/** A section that failed server-side while the rest of the bundle was returned. */
+export interface CompanionSectionError {
+  code: string;
+  message: string;
+  details?: Record<string, unknown> | null;
+}
+
+export interface CompanionBenchmark {
+  verdict: RecommendationStatus;
+  source: "BENCHMARK";
+  checks: GuardrailCheck[];
+  /** Benchmark figures keyed by name; `null` when a figure is absent. */
+  figures: Record<string, number | null>;
+}
+
+export interface CompanionIrr {
+  monthly_rate: number | null;
+  annual_rate: number | null;
+  reason_code: "NO_SIGN_CHANGE" | "NO_CONVERGENCE" | null;
+  detail: "NO_ROOT_IN_RANGE" | "MULTIPLE_ROOTS" | "ITERATION_LIMIT" | null;
+}
+
+export interface CompanionGrossMargin {
+  value: number | null;
+  /** Reason code explaining a null `value`. */
+  reason_code: string | null;
+}
+
+export interface CompanionFinanceSide {
+  source: "BENCHMARK" | "FINALISED";
+  cost_usd: number | null;
+  revenue_basis_usd: number | null;
+  gross_margin: CompanionGrossMargin;
+  /** `null` when IRR could not be attempted; see `irr_error`. */
+  irr: CompanionIrr | null;
+  irr_error: CompanionSectionError | null;
+  gross_margin_figure_source: FigureSourceKind;
+  /** Illustrative IRR label while the source is BENCHMARK, else `null`. */
+  gross_margin_label: string | null;
+  irr_figure_source: FigureSourceKind;
+  irr_label: string | null;
+}
+
+export interface CompanionVariance {
+  absolute: number | null;
+  percent: number | null;
+  /** Reason code explaining null absolute / percent. */
+  reason_code: string | null;
+}
+
+export interface CompanionFinance {
+  revenue_basis: string;
+  benchmark: CompanionFinanceSide;
+  finalised: CompanionFinanceSide | null;
+  /** Keyed `cost`, `revenue_basis`, `gross_margin`, `irr`. */
+  variance: Record<string, CompanionVariance>;
+}
+
+export interface CompanionCategoryThresholds {
+  a_plus_min: number | null;
+  a_min: number | null;
+  b_min: number | null;
+}
+
+export interface CompanionCategory {
+  /** Final category after the verdict cap (wire key `value`). */
+  value: PremiereCategoryValue;
+  /** Category before the verdict cap. */
+  raw_category: PremiereCategoryValue | null;
+  /** Verdict cap consulted, or `null`. */
+  applied_cap: PremiereCategoryValue | null;
+  cap_label: string | null;
+  score: number | null;
+  score_source: "SUPPLIED" | "FALLBACK";
+  thresholds: CompanionCategoryThresholds;
+  suggestion: boolean;
+  label: string;
+}
+
+export interface CompanionRoutingStep {
+  role_label: string;
+  kind: "RECOMMEND" | "AGREE" | "DECIDE" | "RECORD";
+}
+
+export interface CompanionRoutingTier {
+  name: string;
+  lower_inr: number | null;
+  upper_inr: number | null;
+  steps: CompanionRoutingStep[];
+}
+
+export interface CompanionRoutingPreview {
+  tier: CompanionRoutingTier;
+  inr_amount: number | null;
+  rate: number | null;
+  rate_date: string;
+  rate_source: "EXCHANGE_RATES" | "FIXED_OVERRIDE";
+  /** Advisory label: ARTHA is the system of record for approvals. */
+  label: string;
+}
+
+export interface CompanionComparisonSide {
+  verdict: RecommendationStatus;
+  source: "BENCHMARK" | "FINALISED";
+  checks: GuardrailCheck[];
+}
+
+export interface CompanionComparisonDelta {
+  name: string;
+  benchmark_value: number | null;
+  finalised_value: number | null;
+  delta: number | null;
+  benchmark_passed: boolean;
+  finalised_passed: boolean | null;
+}
+
+export interface CompanionVerdictComparison {
+  label: string;
+  benchmark: CompanionComparisonSide;
+  finalised: CompanionComparisonSide;
+  deltas: CompanionComparisonDelta[];
+  verdict_changed: boolean;
+  unapplied_figures: { field: string; reason_code: string; detail: string | null }[];
+}
+
+export interface CompanionBundle {
+  title_id: string;
+  title_version: {
+    title_version_id: string | null;
+    version_number: number | null;
+    is_active: boolean | null;
+  };
+  model_version_stamp: string;
+  config_applied: {
+    source: string;
+    label: string | null;
+    values: Record<string, unknown>;
+  };
+  config_source: string;
+  benchmark: CompanionBenchmark;
+  finance: CompanionFinance | null;
+  category: CompanionCategory | null;
+  routing_preview: CompanionRoutingPreview | null;
+  figure_sources: Record<string, InputFigureSource>;
+  /** Absent when no finalised figures exist. */
+  verdict_comparison?: CompanionVerdictComparison;
+  section_errors: Record<string, CompanionSectionError>;
+}
+
+/** Body for POST /titles/{id}/companion/inputs. Decimals are sent as strings. */
+export interface FinalisedInputsRequest {
+  cost?: string | number;
+  currency?: string;
+  revenue?: string | number;
+  projected_viewing_hours?: string | number;
+  churn_reduction_pct?: string | number;
+  monthly_margin?: string | number;
+  programming_total_score?: string | number;
+}
+
+/** A downloaded Meeting_Pack (PPTX) file. */
+export interface MeetingPackDownload {
+  blob: Blob;
+  filename: string;
+}
+
+export interface ReportStamp {
+  model_version_stamp: string | null;
+  config_source: string;
+  config_applied: Record<string, unknown>;
+}
+
+export interface FunnelReport {
+  stamp: ReportStamp;
+  start: string | null;
+  end: string | null;
+  total: number;
+  /** counts[verdict][dealStage] */
+  counts: Record<string, Record<string, number>>;
+  ratios: Record<string, number | null>;
+}
+
+export interface FunnelParams {
+  /** ISO 8601 with a timezone offset. */
+  start?: string;
+  end?: string;
+}
+
+export type AccuracyGranularity = "monthly" | "quarterly";
+
+export interface AccuracyPeriod {
+  period: string;
+  count: number;
+  mape: number | null;
+  predicted: number | null;
+  actual: number | null;
+  absolute_error: number | null;
+  model_versions: string[];
+}
+
+export interface AccuracyReport {
+  stamp: ReportStamp;
+  granularity: AccuracyGranularity;
+  periods: AccuracyPeriod[];
+}
+
+export interface TurnaroundStage {
+  stage: string;
+  count: number;
+  median_seconds: number | null;
+  p90_seconds: number | null;
+  min_seconds: number | null;
+  max_seconds: number | null;
+}
+
+export interface AgeBucket {
+  label: string;
+  count: number;
+  title_ids: string[];
+}
+
+export interface TurnaroundReport {
+  stamp: ReportStamp;
+  generated_at: string;
+  transition_count: number;
+  coverage_note: string;
+  stages: TurnaroundStage[];
+  ageing: AgeBucket[];
+}

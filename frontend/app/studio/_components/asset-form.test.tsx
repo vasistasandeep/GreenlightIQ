@@ -174,3 +174,43 @@ describe("AssetForm — Advanced drivers section", () => {
     expect(screen.getByLabelText("Release Window")).toHaveValue("DIRECT_TO_STREAMING");
   });
 });
+
+describe("AssetForm — native cost cap (R22)", () => {
+  const CAP_MESSAGE =
+    "Cost must be between 0.01 and 999,999,999,999.99 (e.g. 128 Cr, 1.5M, 500k).";
+
+  function submitWithCost(cost: string, currency = "INR") {
+    const onSubmit = vi.fn();
+    render(<AssetForm onSubmit={onSubmit} submitting={false} />);
+    fireEvent.change(screen.getByLabelText("Title Name"), { target: { value: "Big Deal" } });
+    fireEvent.change(screen.getByLabelText("Logline / Synopsis"), {
+      target: { value: "A large-denomination deal." },
+    });
+    fireEvent.change(screen.getByLabelText("Acquisition cost"), { target: { value: cost } });
+    fireEvent.change(screen.getByLabelText("Currency"), { target: { value: currency } });
+    fireEvent.click(screen.getByRole("button", { name: /RUN ROI VALUATION/i }));
+    return onSubmit;
+  }
+
+  it("accepts a 128 Cr INR cost", () => {
+    const onSubmit = submitWithCost("128 Cr");
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+    expect(onSubmit).toHaveBeenCalledTimes(1);
+    expect(onSubmit.mock.calls[0][0]).toMatchObject({
+      acquisition_cost_or_budget: 1_280_000_000,
+      native_currency: "INR",
+    });
+  });
+
+  it("rejects a cost above the cap", () => {
+    const onSubmit = submitWithCost("1000000000000");
+    expect(screen.getByRole("alert")).toHaveTextContent(CAP_MESSAGE);
+    expect(onSubmit).not.toHaveBeenCalled();
+  });
+
+  it.each(["0", "-5"])("rejects a cost at or below zero (%s)", (value) => {
+    const onSubmit = submitWithCost(value);
+    expect(screen.getByRole("alert")).toHaveTextContent(CAP_MESSAGE);
+    expect(onSubmit).not.toHaveBeenCalled();
+  });
+});

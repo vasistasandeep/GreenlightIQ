@@ -43,3 +43,11 @@ Health check: `GET http://localhost:8000/health`
 ```bash
 pytest
 ```
+
+The deployment smoke test (`tests/integration/test_deployment_smoke.py`) is opt-in and skipped by default.
+It runs `docker compose down --volumes` on the live stack, which deletes the database volume. Run it only
+when that is acceptable:
+
+```bash
+RUN_DEPLOYMENT_SMOKE=1 pytest tests/integration/test_deployment_smoke.py   # PowerShell: $env:RUN_DEPLOYMENT_SMOKE=1
+```

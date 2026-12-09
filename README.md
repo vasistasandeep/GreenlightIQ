@@ -23,6 +23,28 @@ against historical ground truth to auto-calibrate the model.
 See `backend/README.md`, `frontend/README.md`, and `database/README.md` for
 deeper per-service detail.
 
+## Greenlighting decision companion
+
+CineROI also acts as decision support alongside the external greenlighting
+workflow (ARTHA). It adds modeled IRR / Gross Margin / Variance (illustrative,
+based on modeled cash flows), a suggested Premiere Categorisation (A+/A/B/C),
+an advisory approval-routing preview (5 Cr / 128 Cr), a Benchmark vs Finalised
+Figures comparison, a Stakeholder Views tab, a Meeting Pack PPTX download, a
+Reports page (`/reports`), an Integration REST interface v1, and Gate Mode. It
+records no approvals and has no SAP integration.
+
+- Native cost cap: asking price / budget now accepts up to 999,999,999,999.99
+  in native currency (migration 0007, constraint-only).
+- Categorisation: a FALLBACK score (derived from guardrails) is capped by the
+  verdict (NEGOTIATE HARD at most B, PASS is C); a SUPPLIED score is never capped.
+  Category minimums and caps are illustrative, pending business confirmation.
+- Re-model: a later integration submission whose modeling inputs changed is
+  REMODELED (new title version); unchanged inputs are FIGURES_ONLY.
+
+- Integration interface and Gate Mode: `docs/INTEGRATION.md`
+- New settings: `docs/PRODUCTION.md`
+- Feature walkthrough: the in-app guide at `/guide`
+
 ## Architecture at a glance
 
 Three deployable units plus an async worker fleet:

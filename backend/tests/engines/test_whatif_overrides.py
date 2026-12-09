@@ -186,3 +186,41 @@ def test_non_usd_cost_override_is_currency_neutral():
         )
     )
     assert res["normalized_cost_usd"] == Decimal("5000000")
+
+
+# --- task 3.2: optional monthly_margin override (Req 4.2, 20.7) ---------------
+
+
+def _payback(cost_multiplier: str, **kw) -> int:
+    engine, tid, _, _ = _engine(_inputs())
+    res = _run(
+        engine.evaluate_scenario(
+            tid,
+            cost_multiplier=Decimal(cost_multiplier),
+            viewership_multiplier=Decimal("1"),
+            churn_multiplier=Decimal("1"),
+            **kw,
+        )
+    )
+    return res["payback_horizon_months"]
+
+
+def test_monthly_margin_absent_is_unchanged():
+    from app.domain.verdict_comparison import FinalisedOverrides
+
+    # No override, and an overrides object with monthly_margin=None, behave
+    # exactly like today (margin scaled by the cost ratio -> payback unchanged).
+    assert _payback("1") == 11
+    assert _payback("2") == 11
+    assert _payback("2", input_overrides=FinalisedOverrides()) == 11
+    assert _payback("1", input_overrides=ScenarioInputOverrides(cpm=Decimal("30"))) == 11
+
+
+def test_monthly_margin_override_changes_payback_and_is_not_cost_scaled():
+    from app.domain.verdict_comparison import FinalisedOverrides
+
+    # Direct margin 200000 against the 1M milestone: payback 6 months.
+    assert _payback("1", input_overrides=FinalisedOverrides(monthly_margin=Decimal("200000"))) == 6
+    # With cost doubled (2M milestone), a scaled margin would be 200000 -> 11;
+    # the direct 400000 is used unscaled -> 6.
+    assert _payback("2", input_overrides=FinalisedOverrides(monthly_margin=Decimal("400000"))) == 6

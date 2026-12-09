@@ -8,7 +8,7 @@
 
 import { useRouter, useSearchParams } from "next/navigation";
 
-export type TitleTab = "scorecard" | "what-if";
+export type TitleTab = "scorecard" | "stakeholder" | "what-if";
 
 export function TitleTabs({
   titleId,
@@ -30,6 +30,7 @@ export function TitleTabs({
 
   const tabs: { id: TitleTab; label: string }[] = [
     { id: "scorecard", label: "Scorecard" },
+    { id: "stakeholder", label: "Stakeholder Views" },
     { id: "what-if", label: "What-If Explorer" },
   ];
 

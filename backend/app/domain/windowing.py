@@ -29,6 +29,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from decimal import ROUND_CEILING, Decimal
 from enum import Enum
+from fractions import Fraction
 from typing import Iterable, Mapping, Optional, Sequence, Union
 
 __all__ = [
@@ -313,12 +314,34 @@ def compute_payback_horizon(
             )
         max_months = latest_month + max(recovery_months, 1)
 
+    # Closed form per interval: between milestone months the cumulative outflow
+    # ``C`` is constant, so contribution ``margin * m - C`` is increasing and
+    # first turns positive at ``m = floor(C / margin) + 1``. Work is
+    # O(number of milestones) regardless of cost/margin magnitude.
+    margin_frac = Fraction(margin)
+    breakpoints = sorted(outflow_by_month)
     cumulative_outflow = Decimal(0)
-    for month in range(1, max_months + 1):
-        cumulative_outflow += outflow_by_month.get(month, Decimal(0))
-        cumulative_contribution = (margin * month) - cumulative_outflow
-        if cumulative_contribution > 0:
-            return month
+    start = 1
+    horizon: int | None = None
+    # Interval boundaries: [start, next_bp - 1] with outflow disbursed so far.
+    for next_bp in [*breakpoints, None]:
+        if next_bp is not None and next_bp <= start:
+            # Milestone lands at/inside the current interval start: absorb it.
+            cumulative_outflow += outflow_by_month[next_bp]
+            continue
+        first_positive = int(Fraction(cumulative_outflow) / margin_frac) + 1
+        # Fraction -> int truncates toward zero; for negative outflow the
+        # month-1 floor below makes the result identical to the monthly walk.
+        if cumulative_outflow < 0:
+            first_positive = 1
+        candidate = max(start, first_positive)
+        if next_bp is None or candidate < next_bp:
+            horizon = candidate
+            break
+        cumulative_outflow += outflow_by_month[next_bp]
+        start = next_bp
+    if horizon is not None and horizon <= max_months:
+        return horizon
 
     raise PaybackComputationError(
         "cumulative contribution did not turn positive within "

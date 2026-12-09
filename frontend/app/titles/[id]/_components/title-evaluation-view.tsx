@@ -41,6 +41,7 @@ import { NegotiationLeverage } from "./negotiation-leverage";
 import { PendingValuationState } from "./pending-state";
 import { TitleTabs, type TitleTab } from "./title-tabs";
 import { WhatIfExplorer } from "./whatif-explorer";
+import { StakeholderViews } from "./stakeholder/stakeholder-views";
 
 type LoadState =
   | { status: "loading" }
@@ -97,7 +98,9 @@ function RecommendationBanner({
 export function TitleEvaluationView({ titleId }: TitleEvaluationViewProps) {
   const [state, setState] = useState<LoadState>({ status: "loading" });
   const searchParams = useSearchParams();
-  const activeTab: TitleTab = searchParams.get("tab") === "what-if" ? "what-if" : "scorecard";
+  const tabParam = searchParams.get("tab");
+  const activeTab: TitleTab =
+    tabParam === "what-if" ? "what-if" : tabParam === "stakeholder" ? "stakeholder" : "scorecard";
 
   const load = useCallback(async () => {
     setState({ status: "loading" });
@@ -202,6 +205,11 @@ export function TitleEvaluationView({ titleId }: TitleEvaluationViewProps) {
 
           {activeTab === "what-if" ? (
             <WhatIfExplorer titleId={titleId} />
+          ) : activeTab === "stakeholder" ? (
+            <StakeholderViews
+              titleId={titleId}
+              targetCeilingUsd={state.scorecard.target_purchase_ceiling_usd}
+            />
           ) : (
             <>
               <RecommendationBanner status={state.scorecard.recommendation_status} />

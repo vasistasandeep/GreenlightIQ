@@ -34,11 +34,11 @@ from app.domain.currency import (
 
 # The module rejects floats to keep currency math exact, so every numeric input
 # is drawn as a Decimal. Costs are strictly positive native amounts; the schema
-# bounds acquisition cost at 999,999,999.99 (NUMERIC(14,2)) so 2 decimal places
+# bounds acquisition cost at 999,999,999,999.99 (NUMERIC(14,2), Native_Cost_Cap) so 2 decimal places
 # and that ceiling model the real input space.
 _cost = st.decimals(
     min_value=Decimal("0.01"),
-    max_value=Decimal("999999999.99"),
+    max_value=Decimal("999999999999.99"),
     allow_nan=False,
     allow_infinity=False,
     places=2,

@@ -61,6 +61,87 @@ These are deliberately abstracted so they plug in without touching core logic:
 - **Secrets management.** Inject `.env.prod` values from your secrets manager
   (AWS Secrets Manager, Vault, etc.) rather than a file on disk where possible.
 
+## 3a. Greenlighting Decision Companion settings
+
+All names carry the `CINEROI_` prefix; defaults are from
+`backend/app/core/config.py`. Integration detail (endpoints, headers, error
+codes) is in [INTEGRATION.md](INTEGRATION.md).
+
+| Variable | Default | Purpose |
+|---|---|---|
+| `CINEROI_GATE_MODE` | `BUILT_IN` | `BUILT_IN` blocks finalization on missing CCO/CFO sign-off; `ADVISORY` reports outstanding roles without blocking. Any other value stops startup. |
+| `CINEROI_HIGH_BUDGET_THRESHOLD_USD` | `25000000` | Budget above which (strictly greater) extra sign-off applies. |
+| `CINEROI_SERVICE_CREDENTIAL_SECRET` | unset | Signing secret for service credentials. **Required in production** and must differ from `CINEROI_SECRET_KEY`; boot is refused otherwise. |
+| `CINEROI_SERVICE_CREDENTIAL_MAX_DAYS` | `90` | Maximum lifetime of a service credential. |
+| `CINEROI_INTEGRATION_ALLOWED_CALLERS` | `[]` | JSON array of caller names allowed on integration routes. Empty means none. |
+| `CINEROI_INTEGRATION_REVOKED_CALLERS` | `[]` | JSON array of revoked caller names (checked after the allow-list). |
+| `CINEROI_INTEGRATION_RATE_LIMIT_PER_MINUTE` | `60` | Per-caller request budget. Counters live in Redis database 2 on the broker's Redis host. |
+| `CINEROI_IDEMPOTENCY_RETENTION_DAYS` | `30` | Days an idempotency record is kept before its key re-opens. |
+| `CINEROI_DECK_TEMPLATE_PATH` | unset | Path to the Deck_Template JSON. Unset uses the shipped `backend/app/data/deck_templates/default-v1.json`. |
+| `CINEROI_PUBLIC_BASE_URL` | unset | Base URL used for absolute links such as report downloads. Set to the public HTTPS origin. |
+
+Example:
+
+```bash
+CINEROI_GATE_MODE=BUILT_IN
+CINEROI_INTEGRATION_ALLOWED_CALLERS=["artha"]
+CINEROI_INTEGRATION_REVOKED_CALLERS=[]
+CINEROI_PUBLIC_BASE_URL=https://app.example.com
+```
+
+### Migrations
+
+The companion needs migrations `0006` (companion/integration tables) and `0007`
+(native cost cap raise). `db-init` applies them on boot; to run manually, from
+`database/` use `alembic upgrade head`.
+
+### Service credentials
+
+From `backend/`, with `CINEROI_SERVICE_CREDENTIAL_SECRET` set:
+
+```bash
+python scripts/mint_service_credential.py --caller <name> [--days N]
+```
+
+The credential is printed to stdout only; store it in your secrets manager. The
+caller sends it in the `X-Service-Credential` header. `--days` defaults to and
+may not exceed `CINEROI_SERVICE_CREDENTIAL_MAX_DAYS`. A warning is printed if
+the caller is not in the allow-list. Exit code 1 means invalid arguments or
+missing secret. To revoke, add the caller to
+`CINEROI_INTEGRATION_REVOKED_CALLERS` and restart.
+
+### Companion configuration (model version)
+
+Thresholds, weights, IRR horizon, routing tiers and similar settings live in
+`model_versions.guardrail_params["companion"]`. Model versions are immutable;
+the script forks a new active version and leaves the old one on disk:
+
+```bash
+python scripts/set_companion_config.py block.json --dry-run   # validate, show diff, write nothing
+python scripts/set_companion_config.py block.json             # create the new active version
+```
+
+Exit codes: 0 success, 1 invalid block or file, 2 database or state error.
+Companion config fails closed: an invalid active block never falls back to
+defaults. Affected requests return HTTP 500 with `COMPANION_CONFIG_INVALID`,
+and startup validation reports it. Fix by writing a valid block with the script.
+
+### Replacing the Deck_Template
+
+1. Copy `backend/app/data/deck_templates/default-v1.json` and give the copy a
+   new `template_id` and `version`.
+2. Keep one or more slides for every required section: `SUMMARY`, `GUARDRAILS`,
+   `FINANCE`, `CATEGORY`, `ROUTING`, `DRIVERS`, `LINEAGE`. Unknown section names
+   are rejected.
+3. Optionally set `master` to a `.pptx` file. A relative path resolves against
+   the template file's directory; `null` uses the built-in master. Every slide
+   `layout` must exist in that master.
+4. Place the files on the backend host or in a mounted volume and set
+   `CINEROI_DECK_TEMPLATE_PATH` to the JSON file.
+5. Restart the backend. Startup validates the template and the process stops
+   with an error naming the first missing section (or bad layout) if it is
+   invalid. Fix the template and restart; to roll back, unset the variable.
+
 ## 4. Pre-launch checklist
 
 - [ ] `.env.prod` complete; `generate-secrets.sh` run; no dev defaults left
@@ -72,6 +153,7 @@ These are deliberately abstracted so they plug in without touching core logic:
 - [ ] SSO audience set and a real login tested end to end
 - [ ] `GET /health` returns ok for all three components
 - [ ] Backups configured for the database; retention policy reviewed (R28.3)
+- [ ] Companion: `CINEROI_SERVICE_CREDENTIAL_SECRET` set (distinct), allow-list and `CINEROI_PUBLIC_BASE_URL` set, `CINEROI_GATE_MODE` chosen, migrations through `0007` applied, Deck_Template validated at startup
 - [ ] Log aggregation collecting the structured JSON logs (`CINEROI_LOG_JSON=true`)
 
 ## 5. What is NOT included (future infra work)

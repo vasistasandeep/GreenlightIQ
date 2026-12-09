@@ -49,6 +49,7 @@ from dataclasses import dataclass
 from decimal import Decimal
 
 from app.core.errors import ApprovalsPendingError, NotFoundError
+from app.core.gate import gate_mode, high_budget_threshold_usd
 from app.core.security import UserContext, UserRole
 from app.models.approval import ApprovalAction, ApprovalWorkflow
 from app.repositories.approvals import (
@@ -116,12 +117,17 @@ class FinalizationStatus:
         outstanding_roles: The required roles that have not yet recorded an
             APPROVE. Empty exactly when :attr:`can_finalize` is ``True``.
         approved_roles: The required roles that have recorded an APPROVE.
+        gate_mode: The Gate_Mode in effect (``BUILT_IN`` or ``ADVISORY``).
+        advisory: ``True`` under ADVISORY, where :attr:`can_finalize` is always
+            ``True`` and :attr:`outstanding_roles` is informational only.
     """
 
     can_finalize: bool
     required_roles: tuple[UserRole, ...]
     outstanding_roles: tuple[UserRole, ...]
     approved_roles: tuple[UserRole, ...]
+    gate_mode: str = "BUILT_IN"
+    advisory: bool = False
 
 
 class Approval_Workflow:
@@ -165,7 +171,8 @@ class Approval_Workflow:
 
         Pure predicate: sign-off is required only for a GREENLIGHT recommendation
         whose normalized (base-currency, USD) cost is strictly greater than
-        :data:`HIGH_BUDGET_THRESHOLD_USD`. A missing status/cost, a non-GREENLIGHT
+        :func:`~app.core.gate.high_budget_threshold_usd` (default
+        :data:`HIGH_BUDGET_THRESHOLD_USD`). A missing status/cost, a non-GREENLIGHT
         status, or a cost at or below the threshold needs no sign-off.
 
         Args:
@@ -180,7 +187,7 @@ class Approval_Workflow:
             return False
         if normalized_cost_usd is None:
             return False
-        return normalized_cost_usd > HIGH_BUDGET_THRESHOLD_USD
+        return normalized_cost_usd > high_budget_threshold_usd()
 
     async def ensure_workflow(
         self, decision_id: uuid.UUID
@@ -290,6 +297,8 @@ class Approval_Workflow:
         Returns:
             A :class:`FinalizationStatus` describing the gate.
         """
+        mode = gate_mode()
+        advisory = mode == "ADVISORY"
         workflow = await self._workflows.get_for_decision(decision_id)
         if workflow is None:
             # No governance gate: nothing to sign off, so finalization is allowed.
@@ -298,6 +307,8 @@ class Approval_Workflow:
                 required_roles=(),
                 outstanding_roles=(),
                 approved_roles=(),
+                gate_mode=mode,
+                advisory=advisory,
             )
 
         required = self._parse_required_roles(workflow.required_roles)
@@ -307,10 +318,12 @@ class Approval_Workflow:
         outstanding = tuple(r for r in required if r not in approved)
 
         return FinalizationStatus(
-            can_finalize=not outstanding,
+            can_finalize=advisory or not outstanding,
             required_roles=required,
             outstanding_roles=outstanding,
             approved_roles=approved_required,
+            gate_mode=mode,
+            advisory=advisory,
         )
 
     async def finalize(self, decision_id: uuid.UUID) -> ApprovalWorkflow | None:
@@ -319,7 +332,9 @@ class Approval_Workflow:
         If the decision requires sign-off and any required approval remains
         outstanding, raises :class:`~app.core.errors.ApprovalsPendingError`
         (mapped to ``409 APPROVALS_PENDING``) carrying the outstanding roles.
-        When all required approvals are present the workflow's ``finalized`` flag
+        Under ADVISORY Gate_Mode this never raises; outstanding roles are reported
+        by :meth:`can_finalize` only. When all required approvals are present (or
+        the gate is advisory) the workflow's ``finalized`` flag
         is set and the updated row is returned. A decision with no governance gate
         requires no finalization step and returns ``None``.
 

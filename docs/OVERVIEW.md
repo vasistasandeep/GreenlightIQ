@@ -78,6 +78,27 @@ comparison.
 3. **Backtest Studio** (`/backtest`) - predicted-vs-actual variance, one-click
    recalibration, and high-budget sign-off.
 
+## Greenlighting decision companion
+
+CineROI complements the external greenlighting workflow (ARTHA) as decision
+support only. It records no approvals and has no SAP integration.
+
+- **Modeled financials** - IRR, Gross Margin, and Variance, labelled
+  "illustrative, based on modeled cash flows".
+- **Suggested Premiere Categorisation** - A+ / A / B / C, capped by the verdict
+  with a fallback when inputs are missing.
+- **Approval-routing preview** - advisory only, using the 5 Cr and 128 Cr bands.
+- **Benchmark vs Finalised Figures** - side-by-side verdict comparison; it
+  compares and does not replace either figure set.
+- **Stakeholder Views** tab on the title page, and a **Meeting Pack** PPTX
+  download.
+- **Reports** (`/reports`) - funnel, accuracy, and turnaround.
+- **Integration REST interface v1** and **Gate Mode** - see
+  `docs/INTEGRATION.md`.
+
+New settings are listed in `docs/PRODUCTION.md`. The in-app guide (`/guide`)
+explains each feature.
+
 ## Governance, security, reliability
 
 - **SSO** (OIDC/SAML), identity-bound sessions, 30-min idle expiry.

@@ -320,3 +320,54 @@ def test_windowing_concrete_accept_and_reject() -> None:
     # Reject: duration 11 < 12.
     with pytest.raises(WindowingExceedsLicenseError):
         validate_windowing({"license_duration_months": 11, "windowing_rules": rules})
+
+
+# ---------------------------------------------------------------------------
+# Closed-form payback tail: equals the month-by-month walk, never iterates
+# ---------------------------------------------------------------------------
+
+
+@st.composite
+def _walkable_case(draw: st.DrawFn) -> tuple[list[Milestone], Decimal]:
+    """Schedules (incl. month <= 0 and fractional margins) with a short walk."""
+    margin = draw(
+        st.decimals(
+            min_value=Decimal("1.00"), max_value=Decimal("500"), places=2
+        )
+    )
+    n = draw(st.integers(min_value=1, max_value=6))
+    schedule = [
+        Milestone(
+            month=draw(st.integers(min_value=-2, max_value=60)),
+            amount=draw(
+                st.decimals(min_value=Decimal("0"), max_value=Decimal("3000"), places=2)
+            ),
+        )
+        for _ in range(n)
+    ]
+    return schedule, margin
+
+
+@settings(max_examples=300, deadline=None)
+@given(case=_walkable_case())
+def test_closed_form_payback_matches_month_by_month_walk(
+    case: tuple[list[Milestone], Decimal],
+) -> None:
+    schedule, margin = case
+    assert compute_payback_horizon(schedule, margin) == _reference_payback(
+        schedule, margin
+    )
+
+
+def test_huge_cost_tiny_margin_returns_promptly_and_exactly() -> None:
+    """Regression: cost cap 999,999,999,999.99 at 0.01/month must not loop."""
+    import time
+
+    cost = Decimal("999999999999.99")
+    started = time.perf_counter()
+    months = compute_payback_horizon(
+        [Milestone(month=1, amount=cost)], Decimal("0.01")
+    )
+    assert time.perf_counter() - started < 1.0
+    # 0.01 * m > 999999999999.99  <=>  m > 99999999999999 -> first is +1.
+    assert months == 99_999_999_999_999 + 1

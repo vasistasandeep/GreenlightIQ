@@ -11,7 +11,16 @@
  * Decimal values arrive as JSON strings and are coerced before formatting.
  */
 
-import type { ValuationScorecard } from "@/lib/types";
+"use client";
+
+import { useEffect, useState } from "react";
+
+import { api } from "@/lib/api-client";
+import type {
+  CompanionBundle,
+  CompanionFinanceSide,
+  ValuationScorecard,
+} from "@/lib/types";
 import { recommendationLabel } from "@/components/recommendation-badge";
 import {
   formatMultiple,
@@ -26,9 +35,109 @@ export interface GreenlightMemoProps {
 
   titleId: string;
   scorecard: ValuationScorecard;
+  /**
+   * Optional Decision Companion bundle. When omitted the memo fetches it itself;
+   * if that fails the companion section is simply left out.
+   */
+  companion?: CompanionBundle | null;
 }
 
-export function GreenlightMemo({ titleId, scorecard }: GreenlightMemoProps) {
+const CATEGORY_LABEL: Record<string, string> = { A_PLUS: "A+", A: "A", B: "B", C: "C" };
+
+function pct(value: number | null | undefined): string | null {
+  return value === null || value === undefined ? null : `${(value * 100).toFixed(1)}%`;
+}
+
+interface CompanionRow {
+  key: string;
+  label: string;
+  value: string;
+  source: string;
+  note?: string | null;
+}
+
+/** Build the companion rows; items that are not available are omitted (never shown as 0). */
+export function companionRows(bundle: CompanionBundle | null | undefined): CompanionRow[] {
+  const rows: CompanionRow[] = [];
+  if (!bundle) return rows;
+  const cat = bundle.category;
+  if (cat?.value) {
+    rows.push({
+      key: "category",
+      label: "Premiere category",
+      value: CATEGORY_LABEL[cat.value] ?? cat.value,
+      source: cat.score_source,
+    });
+  }
+  const fin = bundle.finance;
+  const side: CompanionFinanceSide | null = fin ? (fin.finalised ?? fin.benchmark) : null;
+  if (side) {
+    const irr = pct(side.irr?.annual_rate);
+    if (irr !== null) {
+      rows.push({
+        key: "irr",
+        label: "IRR",
+        value: irr,
+        source: side.irr_figure_source,
+        note: side.irr_figure_source === "BENCHMARK" ? side.irr_label : null,
+      });
+    }
+    const gm = pct(side.gross_margin?.value);
+    if (gm !== null) {
+      rows.push({
+        key: "gm",
+        label: "Gross margin",
+        value: gm,
+        source: side.gross_margin_figure_source,
+        note: side.gross_margin_figure_source === "BENCHMARK" ? side.gross_margin_label : null,
+      });
+    }
+  }
+  if (fin?.finalised) {
+    for (const [name, label] of [
+      ["cost", "Cost variance"],
+      ["revenue_basis", "Revenue variance"],
+      ["gross_margin", "Gross margin variance"],
+      ["irr", "IRR variance"],
+    ] as const) {
+      const v = fin.variance?.[name];
+      const p = pct(v?.percent);
+      const abs = v?.absolute;
+      if (p !== null) {
+        rows.push({ key: `var-${name}`, label, value: p, source: "FINALISED vs BENCHMARK" });
+      } else if (abs !== null && abs !== undefined) {
+        rows.push({
+          key: `var-${name}`,
+          label,
+          value: formatNumber(abs),
+          source: "FINALISED vs BENCHMARK",
+        });
+      }
+    }
+  }
+  return rows;
+}
+
+export function GreenlightMemo({ titleId, scorecard, companion }: GreenlightMemoProps) {
+  const [fetched, setFetched] = useState<CompanionBundle | null>(null);
+  useEffect(() => {
+    if (companion !== undefined) return;
+    let cancelled = false;
+    api
+      .getCompanion(titleId)
+      .then((b) => {
+        if (!cancelled) setFetched(b);
+      })
+      .catch(() => {
+        if (!cancelled) setFetched(null);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [titleId, companion]);
+  const bundle = companion !== undefined ? companion : fetched;
+  const rows = companionRows(bundle);
+  const routing = bundle?.routing_preview ?? null;
   const checks = scorecard.explanation?.checks ?? [];
   const levers = scorecard.counter_proposal_levers ?? [];
   const isGreenlight = scorecard.recommendation_status === "GREENLIGHT";
@@ -125,6 +234,41 @@ export function GreenlightMemo({ titleId, scorecard }: GreenlightMemoProps) {
                 </li>
               ))}
             </ul>
+          ) : null}
+        </>
+      ) : null}
+
+      {rows.length > 0 || routing ? (
+        <>
+          <h2 style={{ fontSize: "13px", fontWeight: 700, margin: "12px 0 4px" }}>
+            Decision Companion
+          </h2>
+          {rows.length > 0 ? (
+            <table style={{ width: "100%", fontSize: "12px", borderCollapse: "collapse" }}>
+              <tbody>
+                {rows.map((r) => (
+                  <tr key={r.key} style={{ borderBottom: "1px solid #e2e8f0" }}>
+                    <td>{r.label}</td>
+                    <td style={{ textAlign: "right" }}>
+                      {r.value}
+                      {r.note ? <em> ({r.note})</em> : null}
+                    </td>
+                    <td style={{ textAlign: "right", color: "#64748b" }}>Source: {r.source}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          ) : null}
+          {routing ? (
+            <p style={{ fontSize: "12px", margin: "6px 0 0" }}>
+              Routing preview: <strong>{routing.tier.name}</strong>
+              {routing.inr_amount !== null ? (
+                <> ({formatNumber(routing.inr_amount, 0)} INR)</>
+              ) : null}{" "}
+              <span style={{ color: "#64748b" }}>Source: {routing.rate_source}</span>
+              <br />
+              <em>{routing.label}</em>
+            </p>
           ) : null}
         </>
       ) : null}

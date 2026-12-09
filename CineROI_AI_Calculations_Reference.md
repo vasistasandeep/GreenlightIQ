@@ -722,5 +722,240 @@ multipliers only; `PUBLIC_DOMAIN = 0.95` is the one intentional sub-neutral valu
 All arithmetic uses Decimal; monetary and percentage values serialize as JSON strings over
 the wire and are coerced defensively on the frontend.
 
+---
+
+## 18. Greenlighting Decision Companion Calculations
+
+> **Read-only and advisory.** The companion bundle (`backend/app/engines/companion.py`) is
+> assembled on demand from the same Benchmark_Verdict the guardrails produce. It persists
+> nothing and never changes a stored verdict, category or approval. Every threshold, weight,
+> tier and cap below is an **Illustrative** default, **pending business confirmation**,
+> unless a model version carries a `guardrail_params["companion"]` block (Section 18.1). All
+> arithmetic is `Decimal` (finance functions run in a local 50-digit context); no floats.
+> The pure maths lives in `backend/app/domain/{finance,categorisation,routing,
+> companion_config,verdict_comparison,amount_shorthand}.py`.
+
+### 18.1 Companion configuration and defaults
+
+Read from the active model version (or a requested one) at
+`model_versions.guardrail_params["companion"]`. Omitted keys take the in-code defaults; an
+**unknown key or any invalid value rejects the whole block** (`CompanionConfigError`), and an
+invalid block never falls back to defaults. With no block the source is `DEFAULTS` and the
+label is "illustrative, pending business confirmation"; with a block it is `MODEL_VERSION`
+and no label. The applied values are echoed in `config_applied` (Decimals as strings).
+
+| Key | Default | Validation |
+|---|---|---|
+| `category_thresholds` | A_PLUS >= 85, A >= 70, B >= 55 | `a_plus_min > a_min > b_min`, `0 <= b_min <= 100`, `a_plus_min <= 100`, all finite |
+| `fallback_weights` | CPVH 0.25, LTV_TO_COST 0.25, CHURN_MITIGATION 0.25, PAYBACK_HORIZON 0.25 | each finite and >= 0; must sum to exactly 1 |
+| `irr_horizon_months` | 36 | integer 1..600 |
+| `irr_iteration_limit` | 200 | integer 1..100,000 |
+| `revenue_basis` | `TOTAL_MODELED_VALUE` (the Section 5.1 total modeled value) | only that value is accepted today |
+| `routing_tiers` | three tiers, Section 18.6 | contiguous, first tier starts at 0, last tier open-ended, unique names, >= 1 step each |
+| `fx_override` | none | rate > 0, `effective_from` an ISO date, Section 18.6 |
+| `ageing_bucket_days` | report defaults | at least one bound, validated by the reports module |
+| `verdict_category_caps` | GREENLIGHT none, NEGOTIATE_HARD B, PASS C | must name all three verdicts; each null or one of A_PLUS/A/B/C |
+
+### 18.2 Cash-flow series and IRR
+
+**Series (`build_cash_flow_series`).** Milestone amounts are outflows. Milestone month `m`
+maps to period `t = m - 1`; `m <= 0` clamps to period 0 (same convention as the payback walk,
+Section 7). Several milestones in one period are summed. Non-USD milestones are converted to
+USD with the dated rate for the valuation rate date (exact date, else the latest available;
+a currency with no rate at all gives the section error `EXCHANGE_RATE_UNAVAILABLE` on the IRR
+only, other figures are still returned). The monthly margin is credited in every period
+`0 .. H-1`, where `H = max(irr_horizon_months, last_milestone_period + 1)`:
+`flow_t = monthly_margin - outflow_t`.
+
+**NPV.** `NPV(r) = sum_t flow_t / (1 + r)^t` with exact integer powers.
+
+**Solver (`compute_irr`).** A pure `Decimal` solver, no float and no external library.
+
+1. If the flows have no positive value or no negative value: no IRR, reason code
+   **`NO_SIGN_CHANGE`** (no detail).
+2. Evaluate NPV on a fixed ascending *monthly*-rate grid from -0.99 to 10: a uniform 0.01 step
+   from -0.99 up to (excluding) 0, then 0, then 301 log-spaced points from 1e-6 to 10
+   (about 400 points).
+3. Grid points with `|NPV| <= npv_tolerance` (default 0.01) are roots. A run of adjacent hits
+   counts as one root, represented by the point with the smallest `|NPV|`. Every other
+   adjacent pair with a sign change is bisected until `|NPV| <= 0.01` or the bracket width is
+   below `1e-14`, at most `irr_iteration_limit` iterations per bracket.
+4. Roots closer than `1e-9` are merged as one.
+5. Outcome:
+   - exactly one root: `monthly_rate = r`, `annual_rate = (1 + r)^12 - 1` (annualised by
+     compounding, not `12 x r`), no reason code. Rates are returned unrounded (full
+     `Decimal` precision); `converged_npv` records the NPV at the root.
+   - any bracket failed to converge within the iteration limit: **`NO_CONVERGENCE`** with
+     detail **`ITERATION_LIMIT`**.
+   - signs differ but no root was found on the grid: **`NO_CONVERGENCE`** with detail
+     **`NO_ROOT_IN_RANGE`**.
+   - more than one distinct root: **`NO_CONVERGENCE`** with detail **`MULTIPLE_ROOTS`**, and
+     `candidate_rates` lists the monthly roots in ascending order. The solver never picks one
+     silently.
+6. On any failure `monthly_rate` and `annual_rate` are **null**, never zero.
+
+IRR (and the finance side of the bundle) is computed from the modeled milestone schedule and
+monthly margin, so it carries the Illustrative_IRR_Label (Section 18.5).
+
+### 18.3 Gross_Margin and Variance
+
+- **Gross_Margin %** = `(revenue_basis - cost_usd) / revenue_basis x 100`, rounded **half-even
+  to 2 dp**. A revenue basis `<= 0` (or none) gives value **null** with reason code
+  **`NO_REVENUE_BASIS`**. Revenue_Basis is the configured basis, by default the Section 5.1
+  total modeled value; cost is the normalized USD cost. Negative margins are valid.
+- **Variance** compares the Finalised figure (`comparison`) with the Benchmark figure
+  (`reference`), for `cost`, `revenue_basis`, `gross_margin` and `irr` (the annual rate):
+  - `absolute = comparison - reference`, half-even to 2 dp.
+  - `percent = (comparison - reference) / reference x 100`, half-even to 2 dp.
+  - Either figure missing (including when no finalised figure exists, or the IRR is null):
+    both null, reason code **`NO_COMPARISON_FIGURE`**.
+  - `reference == 0`: `absolute` is returned, `percent` is null, reason code
+    **`ZERO_REFERENCE`**.
+  - Finalised-side cash flows use the finalised cost; unless a finalised monthly margin is
+    supplied, the benchmark margin and milestone amounts are scaled by
+    `finalised_cost / benchmark_cost` (ratio 1 when the benchmark cost is 0).
+
+### 18.4 Categorisation, fallback score and the verdict cap
+
+**Categorise.** Score must be a finite `Decimal` in `[0, 100]`; otherwise `ScoreOutOfRange`
+(section error `SCORE_OUT_OF_RANGE`, no category). Each minimum is inclusive:
+`>= a_plus_min` A_PLUS, `>= a_min` A, `>= b_min` B, else C.
+
+**Score source.** A Programming Total Score (0..100, explicit input first, then the stored
+snapshot value) is used as given and labelled **`SUPPLIED`**. Otherwise a deterministic score
+is derived from the four guardrail checks and labelled **`FALLBACK`**:
+
+- per-check score `s`: **1** when passed and not breached; `clamp(1 - shortfall_magnitude, 0,
+  1)` when breached with a Section 8.1 shortfall; **0** when breached with no usable
+  shortfall (unclassifiable or missing data).
+- `fallback_score = 100 x sum(weight_i x s_i)`, rounded **half-even to 2 dp**, always in
+  `[0, 100]`. A check name without a weight, a negative or non-finite weight, or weights not
+  summing to 1 is a `ConfigError` (section error `CATEGORY_CONFIG_INVALID`).
+
+**Verdict cap (FALLBACK only).** The cap limits only the *category*; the score is never
+altered, and the raw category, the applied cap and the cap label are all reported.
+
+| Benchmark verdict | Default cap | Effect on a FALLBACK category |
+|---|---|---|
+| GREENLIGHT | none | uncapped (final = raw) |
+| NEGOTIATE_HARD | B | at most B (A_PLUS or A becomes B; B and C unchanged) |
+| PASS | C | always C |
+
+- `final_category = the lower-ranked of raw and cap` (rank C < B < A < A_PLUS).
+- A **SUPPLIED** score is **never capped**: `final = raw` and `applied_cap` is null.
+- `applied_cap` is the cap that was consulted (null for SUPPLIED, or when the verdict's cap
+  is none). A verdict missing from the cap mapping is a `ConfigError`.
+- The cap label "illustrative, pending business confirmation" is shown while the config
+  source is `DEFAULTS`.
+- **Worked example (The Ledger):** a NEGOTIATE HARD title whose FALLBACK raw score is
+  **83.42** has raw category **A** (>= 70, < 85). The NEGOTIATE_HARD cap is B, so the final
+  category is **B**; the score stays 83.42 and the raw category A is still shown.
+- The category is always a *suggestion* ("suggestion only; not a decision").
+
+### 18.5 Illustrative_IRR_Label
+
+IRR and Gross_Margin computed from the modeled cash flows (the Benchmark side, and a
+Finalised side figure that was not itself supplied) carry the label
+**"illustrative, based on modeled cash flows"**. The label is dropped (null) for a figure
+sourced from supplied Finalised figures: Gross_Margin when a finalised revenue or cost was
+supplied, IRR when a finalised monthly margin or cost was supplied. Each side records its
+`gross_margin_figure_source` and `irr_figure_source` as `BENCHMARK` or `SUPPLIED`.
+
+### 18.6 Dated INR conversion, optional fixed override and Rupee-tier routing
+
+**Rate convention.** Rates are **USD per 1 INR** (same as the `exchange_rates` native-to-USD
+convention), so `inr_amount = cost_usd / inr_to_usd_rate`. A rate `<= 0` is a routing config
+error. No rounding is applied to the INR amount.
+
+**Rate selection (`_routing_preview`).**
+1. If `fx_override` is configured and the valuation rate date is **on or after its
+   `effective_from`**, use the override rate and date; `rate_source = FIXED_OVERRIDE`.
+2. Otherwise use the dated `exchange_rates` INR-to-USD row for the rate date, else the
+   **latest available** INR row (as in Section 2); `rate_source = EXCHANGE_RATES`, and the
+   row's own date is reported.
+3. No INR rate at all (and no applicable override): the **`routing_preview` section error**
+   `EXCHANGE_RATE_UNAVAILABLE` (details: from/to currency and rate date). The rest of the
+   bundle is still returned.
+
+The rate date is the title inputs' rate date, else today. The routed amount is the
+**Benchmark normalized cost** converted to INR.
+
+**Tier resolution (`resolve_tier`).** Each tier has `lower_inr` (inclusive) and `upper_inr`
+(exclusive; null on the last tier). The configuration is validated first (no gaps or
+overlaps, bounds ordered, last tier open-ended, every tier has at least one step; the
+companion config also requires the first tier to start at 0). An amount below the first tier
+is a routing config error (section error `ROUTING_CONFIG_INVALID`). 1 Cr = 10,000,000 INR.
+
+**Default tiers (illustrative / pending business confirmation; advisory only).**
+
+| Tier | INR range | Approver steps (role label, kind) |
+|---|---|---|
+| `BELOW_5_CR` | 0 to < 5 Cr | CCO (DECIDE), BUSINESS_HEAD (RECORD) |
+| `5_CR_TO_128_CR` | 5 Cr to < 128 Cr | CCO (RECOMMEND), CRO (AGREE), CEO (DECIDE), CFO (DECIDE) |
+| `128_CR_AND_ABOVE` | 128 Cr and above | the previous four steps, then SPE (DECIDE) |
+
+Step kinds are `RECOMMEND`, `AGREE`, `DECIDE`, `RECORD`. Role labels are data, not user
+roles. The result is labelled "advisory; ARTHA is the system of record for approvals" and
+nothing is approved, rejected or submitted.
+
+**Shorthand amounts (`amount_shorthand.py`).** Amount fields accept `Decimal`-exact
+shorthand: `k` 1,000; `l`/`lakh`/`lakhs` 100,000; `m`/`mn`/`million` 1,000,000;
+`cr`/`crore`/`crores` 10,000,000; `b`/`bn`/`billion` 1,000,000,000 (case-insensitive,
+optional space). A bare number passes through; commas are allowed only in proper thousands
+groups. Signs, exponents, currency symbols, unknown suffixes and malformed grouping raise
+`AmountShorthandError`. The Indian units (`l`, `lakh`, `lakhs`, `cr`, `crore`, `crores`) are
+flagged so callers can require INR. Example: `12 Cr` = 120,000,000.
+
+### 18.7 Native cost cap
+
+`titles.acquisition_cost_or_budget` stays `NUMERIC(14,2)`. Migration `0007` raised its CHECK
+constraint (`ck_titles_acquisition_cost_range`) from 999,999,999.99 to
+**999,999,999,999.99** in native currency (no data change). That makes a large INR amount
+(for example a 128 Cr tier boundary, 1,280,000,000 INR) storable. The cap applies to the
+native amount before conversion. The migration's downgrade stops with an error, changing
+nothing, if any title exceeds the old cap.
+
+### 18.8 Verdict comparison (Benchmark vs Finalised figures)
+
+- The **Benchmark_Verdict** is always computed from modeled inputs and remains the CineROI
+  recommendation. The **Finalised_Figures_Verdict** is a derived comparison, run through the
+  same scenario evaluation with input overrides; it is labelled "comparison only; the
+  Benchmark_Verdict remains the CineROI recommendation". It is **read-only and never
+  persisted**, and never overwrites a stored verdict. No supplied guardrail figure means no
+  comparison block.
+- **Validation:** a supplied value must be a finite number (`NON_NUMERIC`, `NON_FINITE`);
+  negative is rejected (`NEGATIVE`) except `monthly_margin`; `programming_total_score` must
+  be within 0..100 (`OUT_OF_RANGE`); `currency` must be a 3-letter code
+  (`INVALID_CURRENCY`). Any error means nothing is stored. Absent or null means "not
+  supplied".
+- **Mapping to engine overrides:** `cost` becomes `cost_usd` (a non-USD cost needs a USD
+  amount normalized with the dated rate, otherwise it is listed unapplied as
+  `COST_NOT_NORMALIZED`); `projected_viewing_hours`, `churn_reduction_pct` and
+  `monthly_margin` map directly; `revenue` scales `churn_reduction_value` and
+  `ad_impressions` by `k = revenue / benchmark_total_value`, so the recomputed total equals
+  the revenue and the subscription/advertising split is kept. If the benchmark total is not
+  positive, revenue is applied to `churn_reduction_value` when the benchmark LTV is positive,
+  else listed unapplied as `REVENUE_NOT_APPLICABLE`. `programming_total_score` is not a
+  guardrail input (it only drives the category).
+- **Source labels:** every figure is `SUPPLIED`, else `FITTED` (modeled by a content-eval
+  driver, or a CALCULATED churn), else `FALLBACK`.
+- **Comparison block:** per guardrail, `delta = finalised value - benchmark value` (null if
+  either is null), both pass flags, and `verdict_changed`.
+
+### 18.9 Quick reference
+
+| Quantity | Formula / rule | Default | Rounding / null behaviour |
+|---|---|---|---|
+| IRR monthly rate | root of NPV on the grid, single root only | horizon 36, limit 200, tolerance 0.01 | unrounded; null + `NO_SIGN_CHANGE` or `NO_CONVERGENCE` (`NO_ROOT_IN_RANGE`, `MULTIPLE_ROOTS`, `ITERATION_LIMIT`) |
+| IRR annual rate | `(1 + monthly)^12 - 1` | - | unrounded; null with the monthly rate |
+| Gross_Margin % | `(revenue - cost) / revenue x 100` | basis = total modeled value | 2 dp half-even; null + `NO_REVENUE_BASIS` |
+| Variance | absolute and `% = diff / reference x 100` | - | 2 dp half-even; `NO_COMPARISON_FIGURE`, `ZERO_REFERENCE` |
+| Category | inclusive minimums | 85 / 70 / 55 (illustrative) | `SCORE_OUT_OF_RANGE` outside 0..100 |
+| FALLBACK score | `100 x sum(w_i x s_i)` | equal 0.25 weights | 2 dp half-even |
+| Verdict cap | lower of raw and cap, FALLBACK only | none / B / C (illustrative) | SUPPLIED never capped |
+| INR amount | `cost_usd / inr_to_usd_rate` | dated rate, else latest, or fixed override | not rounded; `EXCHANGE_RATE_UNAVAILABLE` |
+| Approval tier | lower inclusive, upper exclusive | 5 Cr / 128 Cr (illustrative) | advisory only |
+| Native cost cap | CHECK on `acquisition_cost_or_budget` | 999,999,999,999.99 | migration 0007 |
+
 *End of calculations reference. Formulas and thresholds are taken from the implementation
 (`backend/app/domain/` and `backend/app/engines/guardrails.py`).*

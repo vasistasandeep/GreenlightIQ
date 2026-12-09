@@ -107,7 +107,7 @@ ASSET_TYPE_SET = frozenset(ASSET_TYPES)
 
 #: Acquisition-cost bounds, inclusive, in native currency units (R1.8).
 MIN_ACQUISITION_COST = Decimal("0.01")
-MAX_ACQUISITION_COST = Decimal("999999999.99")
+MAX_ACQUISITION_COST = Decimal("999999999999.99")
 
 #: Default native currency when a record omits one (R21.1). INR/USD/EUR/GBP are
 #: the minimum supported set; USD is the base currency.

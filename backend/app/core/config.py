@@ -7,9 +7,10 @@ shared instance across the application.
 
 from __future__ import annotations
 
+from decimal import Decimal
 from functools import lru_cache
 
-from pydantic import Field
+from pydantic import Field, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -144,6 +145,37 @@ class Settings(BaseSettings):
     enable_momentum: bool = Field(default=False)
     enable_macro_modifiers: bool = Field(default=False)
 
+    # --- Greenlighting decision companion (gate + integration) ---
+    #: Built_In_Gate switch. "BUILT_IN" (default) blocks finalization on missing
+    #: CCO/CFO sign-off; "ADVISORY" reports outstanding roles without blocking.
+    #: Any other value is rejected when Settings loads (startup).
+    gate_mode: str = Field(default="BUILT_IN")
+    #: High-budget sign-off threshold in USD (strict greater-than comparison).
+    high_budget_threshold_usd: Decimal = Field(default=Decimal("25000000"), ge=0)
+    #: Max lifetime (days) of a service credential; longer-lived ones are rejected.
+    service_credential_max_days: int = Field(default=90, ge=1)
+    #: Service caller names permitted on integration routes. Empty = none allowed.
+    integration_allowed_callers: list[str] = Field(default_factory=list)
+    #: Service caller names whose credentials are revoked (checked after allow-list).
+    integration_revoked_callers: list[str] = Field(default_factory=list)
+    #: Per-caller request budget per minute on integration routes.
+    integration_rate_limit_per_minute: int = Field(default=60, ge=1)
+    #: Days an idempotency record is retained before its key re-opens.
+    idempotency_retention_days: int = Field(default=30, ge=1)
+    #: Path to the Deck_Template JSON; None selects the shipped default template.
+    deck_template_path: str | None = Field(default=None)
+    #: Public base URL used when building absolute links (e.g. report downloads).
+    public_base_url: str | None = Field(default=None)
+
+    @field_validator("gate_mode")
+    @classmethod
+    def _validate_gate_mode(cls, value: str) -> str:
+        if value not in ("BUILT_IN", "ADVISORY"):
+            raise ValueError(
+                f"CINEROI_GATE_MODE must be 'BUILT_IN' or 'ADVISORY', got {value!r}."
+            )
+        return value
+
     # --- Logging ---
     log_level: str = Field(default="INFO")
     log_json: bool = Field(default=False)
@@ -196,6 +228,16 @@ class Settings(BaseSettings):
             errors.append(
                 "CINEROI_DEMO_AUTH_BYPASS must be false in production "
                 "(it disables authentication)."
+            )
+        if not self.service_credential_secret:
+            errors.append(
+                "CINEROI_SERVICE_CREDENTIAL_SECRET must be set in production "
+                "(distinct from the user-session secret)."
+            )
+        elif self.service_credential_secret == self.secret_key:
+            errors.append(
+                "CINEROI_SERVICE_CREDENTIAL_SECRET must differ from "
+                "CINEROI_SECRET_KEY."
             )
         return errors
 

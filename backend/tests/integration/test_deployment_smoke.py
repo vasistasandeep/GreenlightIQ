@@ -40,6 +40,7 @@ Requirements: 18.4, 29.4
 
 from __future__ import annotations
 
+import os
 import shutil
 import subprocess
 import time
@@ -140,7 +141,13 @@ def _docker_available() -> tuple[bool, str]:
 
 
 def _require_docker() -> str:
-    """Skip the whole module cleanly unless Docker + Compose are usable."""
+    """Skip the whole module cleanly unless opted in and Docker + Compose are usable."""
+    if os.environ.get("RUN_DEPLOYMENT_SMOKE") != "1":
+        pytest.skip(
+            "opt-in only: set RUN_DEPLOYMENT_SMOKE=1 to run. WARNING: this test runs "
+            "`docker compose down --volumes` on the live stack and DESTROYS its "
+            "database volume (seed data, uploads)."
+        )
     if not _HAS_HTTPX:
         pytest.skip("httpx is not installed; cannot probe the deployed /health endpoint")
     if not _COMPOSE_FILE.is_file():

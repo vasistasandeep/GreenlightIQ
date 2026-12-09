@@ -85,6 +85,10 @@ class FinalizationResponse(BaseModel):
     required_roles: list[str] = Field(default_factory=list)
     outstanding_roles: list[str] = Field(default_factory=list)
     approved_roles: list[str] = Field(default_factory=list)
+    #: Gate_Mode in effect (R8.6); additive and optional.
+    gate_mode: str | None = None
+    #: True under ADVISORY: outstanding roles are informational, not blocking.
+    advisory: bool | None = None
 
 
 def _workflow(session: AsyncSession) -> Approval_Workflow:
@@ -251,6 +255,8 @@ async def finalization_status(
         required_roles=[r.value for r in outcome.required_roles],
         outstanding_roles=[r.value for r in outcome.outstanding_roles],
         approved_roles=[r.value for r in outcome.approved_roles],
+        gate_mode=outcome.gate_mode,
+        advisory=outcome.advisory,
     )
 
 

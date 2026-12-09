@@ -229,6 +229,11 @@ def make_client(
     # dependency), so point the process-global factory at the test engine for the
     # live DB probe. Restored automatically by monkeypatch on teardown.
     monkeypatch.setattr(core_db, "get_sessionmaker", lambda: session_factory)
+    # health.py binds the name at import (``from app.core.db import ...``), so
+    # patch it there too; otherwise the probe hits the configured (live) DB.
+    from app.api import health as health_api
+
+    monkeypatch.setattr(health_api, "get_sessionmaker", lambda: session_factory)
 
     def _build(user: UserContext = ANALYST) -> TestClient:
         app = create_app()

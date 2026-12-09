@@ -1,0 +1,1146 @@
+{
+  "pbtResults": {
+    "1.8 (PBT) Write property tests for Gross_Margin and Variance in `backend/tests/domain/test_finance_margin_variance_properties.py`": {
+      "status": "passed",
+      "lastRunTimestamp": 1796663532513
+    },
+    "1.10 (PBT) Write property tests for routing in `backend/tests/domain/test_routing_properties.py`": {
+      "status": "passed",
+      "lastRunTimestamp": 1796663574544
+    },
+    "1.12 (PBT) Write property tests for report aggregation in `backend/tests/domain/test_reports_properties.py`": {
+      "status": "passed",
+      "lastRunTimestamp": 1796663772131
+    },
+    "5.13 (PBT) Write the verdict cap property test in `backend/tests/domain/test_categorisation_cap_properties.py` (Change B; depends on 5.12)": {
+      "status": "passed",
+      "lastRunTimestamp": 1796716011810
+    }
+  },
+  "executionHistory": {
+    "1.1 Create `backend/app/domain/finance.py` (IRR, Gross_Margin, Variance)": [
+      {
+        "executionId": "c632823f-98be-46e9-abea-2eeff42f95cf",
+        "chatSessionId": "sess_92144deb-3815-485a-b2ef-0c8e16e15d5d",
+        "timestamp": 1796657770649
+      },
+      {
+        "executionId": "c632823f-98be-46e9-abea-2eeff42f95cf",
+        "chatSessionId": "sess_92144deb-3815-485a-b2ef-0c8e16e15d5d",
+        "timestamp": 1796657819380
+      },
+      {
+        "executionId": "c632823f-98be-46e9-abea-2eeff42f95cf",
+        "chatSessionId": "sess_92144deb-3815-485a-b2ef-0c8e16e15d5d",
+        "timestamp": 1796658206064
+      }
+    ],
+    "1.2 Create `backend/app/domain/categorisation.py`": [
+      {
+        "executionId": "c632823f-98be-46e9-abea-2eeff42f95cf",
+        "chatSessionId": "sess_92144deb-3815-485a-b2ef-0c8e16e15d5d",
+        "timestamp": 1796657770942
+      },
+      {
+        "executionId": "c632823f-98be-46e9-abea-2eeff42f95cf",
+        "chatSessionId": "sess_92144deb-3815-485a-b2ef-0c8e16e15d5d",
+        "timestamp": 1796657819982
+      },
+      {
+        "executionId": "c632823f-98be-46e9-abea-2eeff42f95cf",
+        "chatSessionId": "sess_92144deb-3815-485a-b2ef-0c8e16e15d5d",
+        "timestamp": 1796658206438
+      }
+    ],
+    "1.3 Create `backend/app/domain/routing.py`": [
+      {
+        "executionId": "c632823f-98be-46e9-abea-2eeff42f95cf",
+        "chatSessionId": "sess_92144deb-3815-485a-b2ef-0c8e16e15d5d",
+        "timestamp": 1796657771126
+      },
+      {
+        "executionId": "c632823f-98be-46e9-abea-2eeff42f95cf",
+        "chatSessionId": "sess_92144deb-3815-485a-b2ef-0c8e16e15d5d",
+        "timestamp": 1796657820948
+      },
+      {
+        "executionId": "c632823f-98be-46e9-abea-2eeff42f95cf",
+        "chatSessionId": "sess_92144deb-3815-485a-b2ef-0c8e16e15d5d",
+        "timestamp": 1796658206881
+      }
+    ],
+    "1.4 Create `backend/app/domain/companion_config.py`": [
+      {
+        "executionId": "c632823f-98be-46e9-abea-2eeff42f95cf",
+        "chatSessionId": "sess_92144deb-3815-485a-b2ef-0c8e16e15d5d",
+        "timestamp": 1796657771316
+      },
+      {
+        "executionId": "c632823f-98be-46e9-abea-2eeff42f95cf",
+        "chatSessionId": "sess_92144deb-3815-485a-b2ef-0c8e16e15d5d",
+        "timestamp": 1796658229548
+      },
+      {
+        "executionId": "b293d219-4189-4421-885e-4a4b6d392f1c",
+        "chatSessionId": "sess_92144deb-3815-485a-b2ef-0c8e16e15d5d",
+        "timestamp": 1796663263172
+      },
+      {
+        "executionId": "b293d219-4189-4421-885e-4a4b6d392f1c",
+        "chatSessionId": "sess_92144deb-3815-485a-b2ef-0c8e16e15d5d",
+        "timestamp": 1796663383171
+      }
+    ],
+    "1.5 Create `backend/app/domain/verdict_comparison.py`": [
+      {
+        "executionId": "c632823f-98be-46e9-abea-2eeff42f95cf",
+        "chatSessionId": "sess_92144deb-3815-485a-b2ef-0c8e16e15d5d",
+        "timestamp": 1796657771451
+      },
+      {
+        "executionId": "c632823f-98be-46e9-abea-2eeff42f95cf",
+        "chatSessionId": "sess_92144deb-3815-485a-b2ef-0c8e16e15d5d",
+        "timestamp": 1796657821921
+      },
+      {
+        "executionId": "c632823f-98be-46e9-abea-2eeff42f95cf",
+        "chatSessionId": "sess_92144deb-3815-485a-b2ef-0c8e16e15d5d",
+        "timestamp": 1796658207110
+      }
+    ],
+    "1.6 Create `backend/app/domain/reports.py`": [
+      {
+        "executionId": "c632823f-98be-46e9-abea-2eeff42f95cf",
+        "chatSessionId": "sess_92144deb-3815-485a-b2ef-0c8e16e15d5d",
+        "timestamp": 1796657771582
+      },
+      {
+        "executionId": "c632823f-98be-46e9-abea-2eeff42f95cf",
+        "chatSessionId": "sess_92144deb-3815-485a-b2ef-0c8e16e15d5d",
+        "timestamp": 1796657822349
+      },
+      {
+        "executionId": "c632823f-98be-46e9-abea-2eeff42f95cf",
+        "chatSessionId": "sess_92144deb-3815-485a-b2ef-0c8e16e15d5d",
+        "timestamp": 1796658207702
+      }
+    ],
+    "1.7 (PBT) Write property tests for IRR in `backend/tests/domain/test_finance_irr_properties.py`": [
+      {
+        "executionId": "c632823f-98be-46e9-abea-2eeff42f95cf",
+        "chatSessionId": "sess_92144deb-3815-485a-b2ef-0c8e16e15d5d",
+        "timestamp": 1796657771711
+      },
+      {
+        "executionId": "b293d219-4189-4421-885e-4a4b6d392f1c",
+        "chatSessionId": "sess_92144deb-3815-485a-b2ef-0c8e16e15d5d",
+        "timestamp": 1796663400051
+      },
+      {
+        "executionId": "b293d219-4189-4421-885e-4a4b6d392f1c",
+        "chatSessionId": "sess_92144deb-3815-485a-b2ef-0c8e16e15d5d",
+        "timestamp": 1796663632582
+      }
+    ],
+    "1.8 (PBT) Write property tests for Gross_Margin and Variance in `backend/tests/domain/test_finance_margin_variance_properties.py`": [
+      {
+        "executionId": "c632823f-98be-46e9-abea-2eeff42f95cf",
+        "chatSessionId": "sess_92144deb-3815-485a-b2ef-0c8e16e15d5d",
+        "timestamp": 1796657771841
+      },
+      {
+        "executionId": "b293d219-4189-4421-885e-4a4b6d392f1c",
+        "chatSessionId": "sess_92144deb-3815-485a-b2ef-0c8e16e15d5d",
+        "timestamp": 1796663401036
+      },
+      {
+        "executionId": "b293d219-4189-4421-885e-4a4b6d392f1c",
+        "chatSessionId": "sess_92144deb-3815-485a-b2ef-0c8e16e15d5d",
+        "timestamp": 1796663632744
+      }
+    ],
+    "1.9 (PBT) Write property tests for categorisation in `backend/tests/domain/test_categorisation_properties.py`": [
+      {
+        "executionId": "c632823f-98be-46e9-abea-2eeff42f95cf",
+        "chatSessionId": "sess_92144deb-3815-485a-b2ef-0c8e16e15d5d",
+        "timestamp": 1796657771990
+      },
+      {
+        "executionId": "b293d219-4189-4421-885e-4a4b6d392f1c",
+        "chatSessionId": "sess_92144deb-3815-485a-b2ef-0c8e16e15d5d",
+        "timestamp": 1796663402523
+      },
+      {
+        "executionId": "b293d219-4189-4421-885e-4a4b6d392f1c",
+        "chatSessionId": "sess_92144deb-3815-485a-b2ef-0c8e16e15d5d",
+        "timestamp": 1796663632903
+      }
+    ],
+    "1.10 (PBT) Write property tests for routing in `backend/tests/domain/test_routing_properties.py`": [
+      {
+        "executionId": "c632823f-98be-46e9-abea-2eeff42f95cf",
+        "chatSessionId": "sess_92144deb-3815-485a-b2ef-0c8e16e15d5d",
+        "timestamp": 1796657772144
+      },
+      {
+        "executionId": "b293d219-4189-4421-885e-4a4b6d392f1c",
+        "chatSessionId": "sess_92144deb-3815-485a-b2ef-0c8e16e15d5d",
+        "timestamp": 1796663403501
+      },
+      {
+        "executionId": "b293d219-4189-4421-885e-4a4b6d392f1c",
+        "chatSessionId": "sess_92144deb-3815-485a-b2ef-0c8e16e15d5d",
+        "timestamp": 1796663633388
+      }
+    ],
+    "1.11 (PBT) Write property tests for verdict comparison in `backend/tests/domain/test_verdict_comparison_properties.py`": [
+      {
+        "executionId": "c632823f-98be-46e9-abea-2eeff42f95cf",
+        "chatSessionId": "sess_92144deb-3815-485a-b2ef-0c8e16e15d5d",
+        "timestamp": 1796657772303
+      },
+      {
+        "executionId": "b293d219-4189-4421-885e-4a4b6d392f1c",
+        "chatSessionId": "sess_92144deb-3815-485a-b2ef-0c8e16e15d5d",
+        "timestamp": 1796663403973
+      },
+      {
+        "executionId": "b293d219-4189-4421-885e-4a4b6d392f1c",
+        "chatSessionId": "sess_92144deb-3815-485a-b2ef-0c8e16e15d5d",
+        "timestamp": 1796663634863
+      }
+    ],
+    "1.12 (PBT) Write property tests for report aggregation in `backend/tests/domain/test_reports_properties.py`": [
+      {
+        "executionId": "c632823f-98be-46e9-abea-2eeff42f95cf",
+        "chatSessionId": "sess_92144deb-3815-485a-b2ef-0c8e16e15d5d",
+        "timestamp": 1796657772453
+      },
+      {
+        "executionId": "b293d219-4189-4421-885e-4a4b6d392f1c",
+        "chatSessionId": "sess_92144deb-3815-485a-b2ef-0c8e16e15d5d",
+        "timestamp": 1796663635436
+      },
+      {
+        "executionId": "b293d219-4189-4421-885e-4a4b6d392f1c",
+        "chatSessionId": "sess_92144deb-3815-485a-b2ef-0c8e16e15d5d",
+        "timestamp": 1796663797428
+      }
+    ],
+    "2. Wave 1 checkpoint": [
+      {
+        "executionId": "c632823f-98be-46e9-abea-2eeff42f95cf",
+        "chatSessionId": "sess_92144deb-3815-485a-b2ef-0c8e16e15d5d",
+        "timestamp": 1796657772644
+      },
+      {
+        "executionId": "b293d219-4189-4421-885e-4a4b6d392f1c",
+        "chatSessionId": "sess_92144deb-3815-485a-b2ef-0c8e16e15d5d",
+        "timestamp": 1796663813214
+      },
+      {
+        "executionId": "b293d219-4189-4421-885e-4a4b6d392f1c",
+        "chatSessionId": "sess_92144deb-3815-485a-b2ef-0c8e16e15d5d",
+        "timestamp": 1796664045581
+      }
+    ],
+    "3.1 Add the shared gate configuration and Gate_Mode": [
+      {
+        "executionId": "c632823f-98be-46e9-abea-2eeff42f95cf",
+        "chatSessionId": "sess_92144deb-3815-485a-b2ef-0c8e16e15d5d",
+        "timestamp": 1796657772924
+      },
+      {
+        "executionId": "b293d219-4189-4421-885e-4a4b6d392f1c",
+        "chatSessionId": "sess_92144deb-3815-485a-b2ef-0c8e16e15d5d",
+        "timestamp": 1796664064819
+      },
+      {
+        "executionId": "b293d219-4189-4421-885e-4a4b6d392f1c",
+        "chatSessionId": "sess_92144deb-3815-485a-b2ef-0c8e16e15d5d",
+        "timestamp": 1796678245345
+      }
+    ],
+    "3.2 Add the optional `monthly_margin` override to `evaluate_scenario` in `backend/app/engines/guardrails.py`": [
+      {
+        "executionId": "c632823f-98be-46e9-abea-2eeff42f95cf",
+        "chatSessionId": "sess_92144deb-3815-485a-b2ef-0c8e16e15d5d",
+        "timestamp": 1796657773125
+      },
+      {
+        "executionId": "b293d219-4189-4421-885e-4a4b6d392f1c",
+        "chatSessionId": "sess_92144deb-3815-485a-b2ef-0c8e16e15d5d",
+        "timestamp": 1796664065004
+      },
+      {
+        "executionId": "b293d219-4189-4421-885e-4a4b6d392f1c",
+        "chatSessionId": "sess_92144deb-3815-485a-b2ef-0c8e16e15d5d",
+        "timestamp": 1796678245878
+      }
+    ],
+    "3.3 (PBT) Write property tests for the gate in `backend/tests/engines/test_gate_properties.py`": [
+      {
+        "executionId": "c632823f-98be-46e9-abea-2eeff42f95cf",
+        "chatSessionId": "sess_92144deb-3815-485a-b2ef-0c8e16e15d5d",
+        "timestamp": 1796657773272
+      },
+      {
+        "executionId": "b293d219-4189-4421-885e-4a4b6d392f1c",
+        "chatSessionId": "sess_92144deb-3815-485a-b2ef-0c8e16e15d5d",
+        "timestamp": 1796678260397
+      },
+      {
+        "executionId": "b293d219-4189-4421-885e-4a4b6d392f1c",
+        "chatSessionId": "sess_92144deb-3815-485a-b2ef-0c8e16e15d5d",
+        "timestamp": 1796679004913
+      }
+    ],
+    "3.4 Create `backend/app/engines/companion.py` with `build_bundle`": [
+      {
+        "executionId": "c632823f-98be-46e9-abea-2eeff42f95cf",
+        "chatSessionId": "sess_92144deb-3815-485a-b2ef-0c8e16e15d5d",
+        "timestamp": 1796657773450
+      },
+      {
+        "executionId": "b293d219-4189-4421-885e-4a4b6d392f1c",
+        "chatSessionId": "sess_92144deb-3815-485a-b2ef-0c8e16e15d5d",
+        "timestamp": 1796678260866
+      },
+      {
+        "executionId": "b293d219-4189-4421-885e-4a4b6d392f1c",
+        "chatSessionId": "sess_92144deb-3815-485a-b2ef-0c8e16e15d5d",
+        "timestamp": 1796679005406
+      }
+    ],
+    "3.5 (PBT) Write engine property tests in `backend/tests/engines/test_companion_properties.py`": [
+      {
+        "executionId": "c632823f-98be-46e9-abea-2eeff42f95cf",
+        "chatSessionId": "sess_92144deb-3815-485a-b2ef-0c8e16e15d5d",
+        "timestamp": 1796657773604
+      },
+      {
+        "executionId": "b293d219-4189-4421-885e-4a4b6d392f1c",
+        "chatSessionId": "sess_92144deb-3815-485a-b2ef-0c8e16e15d5d",
+        "timestamp": 1796679029310
+      },
+      {
+        "executionId": "b293d219-4189-4421-885e-4a4b6d392f1c",
+        "chatSessionId": "sess_92144deb-3815-485a-b2ef-0c8e16e15d5d",
+        "timestamp": 1796680016770
+      }
+    ],
+    "3.6 Add title-version append, the inputs route and the bundle route": [
+      {
+        "executionId": "c632823f-98be-46e9-abea-2eeff42f95cf",
+        "chatSessionId": "sess_92144deb-3815-485a-b2ef-0c8e16e15d5d",
+        "timestamp": 1796657773783
+      },
+      {
+        "executionId": "b293d219-4189-4421-885e-4a4b6d392f1c",
+        "chatSessionId": "sess_92144deb-3815-485a-b2ef-0c8e16e15d5d",
+        "timestamp": 1796679030435
+      },
+      {
+        "executionId": "b293d219-4189-4421-885e-4a4b6d392f1c",
+        "chatSessionId": "sess_92144deb-3815-485a-b2ef-0c8e16e15d5d",
+        "timestamp": 1796680017568
+      }
+    ],
+    "3.7 Add companion configuration tooling and startup validation": [
+      {
+        "executionId": "c632823f-98be-46e9-abea-2eeff42f95cf",
+        "chatSessionId": "sess_92144deb-3815-485a-b2ef-0c8e16e15d5d",
+        "timestamp": 1796657773968
+      },
+      {
+        "executionId": "b293d219-4189-4421-885e-4a4b6d392f1c",
+        "chatSessionId": "sess_92144deb-3815-485a-b2ef-0c8e16e15d5d",
+        "timestamp": 1796679030908
+      },
+      {
+        "executionId": "b293d219-4189-4421-885e-4a4b6d392f1c",
+        "chatSessionId": "sess_92144deb-3815-485a-b2ef-0c8e16e15d5d",
+        "timestamp": 1796680018144
+      }
+    ],
+    "3.8 Write example and integration tests in `backend/tests/api/test_companion_api.py`": [
+      {
+        "executionId": "c632823f-98be-46e9-abea-2eeff42f95cf",
+        "chatSessionId": "sess_92144deb-3815-485a-b2ef-0c8e16e15d5d",
+        "timestamp": 1796657774162
+      },
+      {
+        "executionId": "b293d219-4189-4421-885e-4a4b6d392f1c",
+        "chatSessionId": "sess_92144deb-3815-485a-b2ef-0c8e16e15d5d",
+        "timestamp": 1796680032465
+      },
+      {
+        "executionId": "b293d219-4189-4421-885e-4a4b6d392f1c",
+        "chatSessionId": "sess_92144deb-3815-485a-b2ef-0c8e16e15d5d",
+        "timestamp": 1796680966701
+      }
+    ],
+    "4. Wave 2 checkpoint": [
+      {
+        "executionId": "c632823f-98be-46e9-abea-2eeff42f95cf",
+        "chatSessionId": "sess_92144deb-3815-485a-b2ef-0c8e16e15d5d",
+        "timestamp": 1796657774300
+      },
+      {
+        "executionId": "b293d219-4189-4421-885e-4a4b6d392f1c",
+        "chatSessionId": "sess_92144deb-3815-485a-b2ef-0c8e16e15d5d",
+        "timestamp": 1796680984522
+      },
+      {
+        "executionId": "b293d219-4189-4421-885e-4a4b6d392f1c",
+        "chatSessionId": "sess_92144deb-3815-485a-b2ef-0c8e16e15d5d",
+        "timestamp": 1796706368489
+      }
+    ],
+    "5.1 Add migration `0006_companion_integration` with models and repository": [
+      {
+        "executionId": "c632823f-98be-46e9-abea-2eeff42f95cf",
+        "chatSessionId": "sess_92144deb-3815-485a-b2ef-0c8e16e15d5d",
+        "timestamp": 1796657774448
+      },
+      {
+        "executionId": "b293d219-4189-4421-885e-4a4b6d392f1c",
+        "chatSessionId": "sess_92144deb-3815-485a-b2ef-0c8e16e15d5d",
+        "timestamp": 1796706390630
+      },
+      {
+        "executionId": "b293d219-4189-4421-885e-4a4b6d392f1c",
+        "chatSessionId": "sess_92144deb-3815-485a-b2ef-0c8e16e15d5d",
+        "timestamp": 1796706827008
+      }
+    ],
+    "5.2 Implement service authentication, rate limiting and route separation": [
+      {
+        "executionId": "c632823f-98be-46e9-abea-2eeff42f95cf",
+        "chatSessionId": "sess_92144deb-3815-485a-b2ef-0c8e16e15d5d",
+        "timestamp": 1796657774579
+      },
+      {
+        "executionId": "b293d219-4189-4421-885e-4a4b6d392f1c",
+        "chatSessionId": "sess_92144deb-3815-485a-b2ef-0c8e16e15d5d",
+        "timestamp": 1796706390848
+      },
+      {
+        "executionId": "b293d219-4189-4421-885e-4a4b6d392f1c",
+        "chatSessionId": "sess_92144deb-3815-485a-b2ef-0c8e16e15d5d",
+        "timestamp": 1796706827458
+      }
+    ],
+    "5.3 (PBT) Write credential verification property tests in `backend/tests/engines/test_service_auth_properties.py`": [
+      {
+        "executionId": "c632823f-98be-46e9-abea-2eeff42f95cf",
+        "chatSessionId": "sess_92144deb-3815-485a-b2ef-0c8e16e15d5d",
+        "timestamp": 1796657774716
+      },
+      {
+        "executionId": "b293d219-4189-4421-885e-4a4b6d392f1c",
+        "chatSessionId": "sess_92144deb-3815-485a-b2ef-0c8e16e15d5d",
+        "timestamp": 1796706845215
+      },
+      {
+        "executionId": "b293d219-4189-4421-885e-4a4b6d392f1c",
+        "chatSessionId": "sess_92144deb-3815-485a-b2ef-0c8e16e15d5d",
+        "timestamp": 1796707315465
+      }
+    ],
+    "5.4 Create the integration schemas in `backend/app/schemas/integration.py`": [
+      {
+        "executionId": "c632823f-98be-46e9-abea-2eeff42f95cf",
+        "chatSessionId": "sess_92144deb-3815-485a-b2ef-0c8e16e15d5d",
+        "timestamp": 1796657774843
+      },
+      {
+        "executionId": "b293d219-4189-4421-885e-4a4b6d392f1c",
+        "chatSessionId": "sess_92144deb-3815-485a-b2ef-0c8e16e15d5d",
+        "timestamp": 1796706845376
+      },
+      {
+        "executionId": "b293d219-4189-4421-885e-4a4b6d392f1c",
+        "chatSessionId": "sess_92144deb-3815-485a-b2ef-0c8e16e15d5d",
+        "timestamp": 1796707315747
+      }
+    ],
+    "5.5 (PBT) Write contract property tests in `backend/tests/api/test_integration_contract_properties.py`": [
+      {
+        "executionId": "c632823f-98be-46e9-abea-2eeff42f95cf",
+        "chatSessionId": "sess_92144deb-3815-485a-b2ef-0c8e16e15d5d",
+        "timestamp": 1796657775058
+      },
+      {
+        "executionId": "b293d219-4189-4421-885e-4a4b6d392f1c",
+        "chatSessionId": "sess_92144deb-3815-485a-b2ef-0c8e16e15d5d",
+        "timestamp": 1796707353707
+      },
+      {
+        "executionId": "b293d219-4189-4421-885e-4a4b6d392f1c",
+        "chatSessionId": "sess_92144deb-3815-485a-b2ef-0c8e16e15d5d",
+        "timestamp": 1796707759771
+      }
+    ],
+    "5.6 Implement `submit_evaluation` and the read operation in `backend/app/engines/integration.py`": [
+      {
+        "executionId": "c632823f-98be-46e9-abea-2eeff42f95cf",
+        "chatSessionId": "sess_92144deb-3815-485a-b2ef-0c8e16e15d5d",
+        "timestamp": 1796657775273
+      },
+      {
+        "executionId": "b293d219-4189-4421-885e-4a4b6d392f1c",
+        "chatSessionId": "sess_92144deb-3815-485a-b2ef-0c8e16e15d5d",
+        "timestamp": 1796707353914
+      },
+      {
+        "executionId": "b293d219-4189-4421-885e-4a4b6d392f1c",
+        "chatSessionId": "sess_92144deb-3815-485a-b2ef-0c8e16e15d5d",
+        "timestamp": 1796707760099
+      }
+    ],
+    "5.7 Create `backend/app/api/integration.py` and register it": [
+      {
+        "executionId": "c632823f-98be-46e9-abea-2eeff42f95cf",
+        "chatSessionId": "sess_92144deb-3815-485a-b2ef-0c8e16e15d5d",
+        "timestamp": 1796657775411
+      },
+      {
+        "executionId": "58e2276b-9f73-46b7-a4d5-2b8f00cf26fd",
+        "chatSessionId": "sess_92144deb-3815-485a-b2ef-0c8e16e15d5d",
+        "timestamp": 1796712568161
+      },
+      {
+        "executionId": "58e2276b-9f73-46b7-a4d5-2b8f00cf26fd",
+        "chatSessionId": "sess_92144deb-3815-485a-b2ef-0c8e16e15d5d",
+        "timestamp": 1796715709808
+      }
+    ],
+    "5.8 (PBT) Write idempotency tests in `backend/tests/engines/test_integration_properties.py` and `backend/tests/integration/test_integration_db.py`": [
+      {
+        "executionId": "c632823f-98be-46e9-abea-2eeff42f95cf",
+        "chatSessionId": "sess_92144deb-3815-485a-b2ef-0c8e16e15d5d",
+        "timestamp": 1796657775516
+      },
+      {
+        "executionId": "58e2276b-9f73-46b7-a4d5-2b8f00cf26fd",
+        "chatSessionId": "sess_92144deb-3815-485a-b2ef-0c8e16e15d5d",
+        "timestamp": 1796715746390
+      },
+      {
+        "executionId": "58e2276b-9f73-46b7-a4d5-2b8f00cf26fd",
+        "chatSessionId": "sess_92144deb-3815-485a-b2ef-0c8e16e15d5d",
+        "timestamp": 1796720995512
+      }
+    ],
+    "5.9 Write contract, route-restriction and migration tests in `backend/tests/api/test_integration_security.py`": [
+      {
+        "executionId": "c632823f-98be-46e9-abea-2eeff42f95cf",
+        "chatSessionId": "sess_92144deb-3815-485a-b2ef-0c8e16e15d5d",
+        "timestamp": 1796657775623
+      },
+      {
+        "executionId": "58e2276b-9f73-46b7-a4d5-2b8f00cf26fd",
+        "chatSessionId": "sess_92144deb-3815-485a-b2ef-0c8e16e15d5d",
+        "timestamp": 1796715747872
+      },
+      {
+        "executionId": "58e2276b-9f73-46b7-a4d5-2b8f00cf26fd",
+        "chatSessionId": "sess_92144deb-3815-485a-b2ef-0c8e16e15d5d",
+        "timestamp": 1796720996126
+      }
+    ],
+    "6. Wave 3 checkpoint": [
+      {
+        "executionId": "c632823f-98be-46e9-abea-2eeff42f95cf",
+        "chatSessionId": "sess_92144deb-3815-485a-b2ef-0c8e16e15d5d",
+        "timestamp": 1796657775769
+      },
+      {
+        "executionId": "58e2276b-9f73-46b7-a4d5-2b8f00cf26fd",
+        "chatSessionId": "sess_92144deb-3815-485a-b2ef-0c8e16e15d5d",
+        "timestamp": 1796721021245
+      },
+      {
+        "executionId": "58e2276b-9f73-46b7-a4d5-2b8f00cf26fd",
+        "chatSessionId": "sess_92144deb-3815-485a-b2ef-0c8e16e15d5d",
+        "timestamp": 1796739714657
+      }
+    ],
+    "7.1 Implement the read-only reports queries and engine": [
+      {
+        "executionId": "c632823f-98be-46e9-abea-2eeff42f95cf",
+        "chatSessionId": "sess_92144deb-3815-485a-b2ef-0c8e16e15d5d",
+        "timestamp": 1796657775918
+      },
+      {
+        "executionId": "58e2276b-9f73-46b7-a4d5-2b8f00cf26fd",
+        "chatSessionId": "sess_92144deb-3815-485a-b2ef-0c8e16e15d5d",
+        "timestamp": 1796739723251
+      },
+      {
+        "executionId": "58e2276b-9f73-46b7-a4d5-2b8f00cf26fd",
+        "chatSessionId": "sess_92144deb-3815-485a-b2ef-0c8e16e15d5d",
+        "timestamp": 1796739898899
+      }
+    ],
+    "7.2 Create `backend/app/api/reports.py` and register it": [
+      {
+        "executionId": "c632823f-98be-46e9-abea-2eeff42f95cf",
+        "chatSessionId": "sess_92144deb-3815-485a-b2ef-0c8e16e15d5d",
+        "timestamp": 1796657776079
+      },
+      {
+        "executionId": "58e2276b-9f73-46b7-a4d5-2b8f00cf26fd",
+        "chatSessionId": "sess_92144deb-3815-485a-b2ef-0c8e16e15d5d",
+        "timestamp": 1796739903723
+      },
+      {
+        "executionId": "58e2276b-9f73-46b7-a4d5-2b8f00cf26fd",
+        "chatSessionId": "sess_92144deb-3815-485a-b2ef-0c8e16e15d5d",
+        "timestamp": 1796740031695
+      }
+    ],
+    "7.3 Write report example and integration tests in `backend/tests/api/test_reports_api.py`": [
+      {
+        "executionId": "c632823f-98be-46e9-abea-2eeff42f95cf",
+        "chatSessionId": "sess_92144deb-3815-485a-b2ef-0c8e16e15d5d",
+        "timestamp": 1796657776219
+      },
+      {
+        "executionId": "58e2276b-9f73-46b7-a4d5-2b8f00cf26fd",
+        "chatSessionId": "sess_92144deb-3815-485a-b2ef-0c8e16e15d5d",
+        "timestamp": 1796740035599
+      },
+      {
+        "executionId": "58e2276b-9f73-46b7-a4d5-2b8f00cf26fd",
+        "chatSessionId": "sess_92144deb-3815-485a-b2ef-0c8e16e15d5d",
+        "timestamp": 1796740226610
+      }
+    ],
+    "8. Wave 4 checkpoint": [
+      {
+        "executionId": "c632823f-98be-46e9-abea-2eeff42f95cf",
+        "chatSessionId": "sess_92144deb-3815-485a-b2ef-0c8e16e15d5d",
+        "timestamp": 1796657776432
+      },
+      {
+        "executionId": "58e2276b-9f73-46b7-a4d5-2b8f00cf26fd",
+        "chatSessionId": "sess_92144deb-3815-485a-b2ef-0c8e16e15d5d",
+        "timestamp": 1796740230945
+      },
+      {
+        "executionId": "58e2276b-9f73-46b7-a4d5-2b8f00cf26fd",
+        "chatSessionId": "sess_92144deb-3815-485a-b2ef-0c8e16e15d5d",
+        "timestamp": 1796741795489
+      }
+    ],
+    "9.1 Create the meeting-pack engine and default template": [
+      {
+        "executionId": "c632823f-98be-46e9-abea-2eeff42f95cf",
+        "chatSessionId": "sess_92144deb-3815-485a-b2ef-0c8e16e15d5d",
+        "timestamp": 1796657776569
+      },
+      {
+        "executionId": "58e2276b-9f73-46b7-a4d5-2b8f00cf26fd",
+        "chatSessionId": "sess_92144deb-3815-485a-b2ef-0c8e16e15d5d",
+        "timestamp": 1796741800899
+      },
+      {
+        "executionId": "58e2276b-9f73-46b7-a4d5-2b8f00cf26fd",
+        "chatSessionId": "sess_92144deb-3815-485a-b2ef-0c8e16e15d5d",
+        "timestamp": 1796745835434
+      }
+    ],
+    "9.2 (PBT) Write deck property tests in `backend/tests/engines/test_meeting_pack_properties.py`": [
+      {
+        "executionId": "c632823f-98be-46e9-abea-2eeff42f95cf",
+        "chatSessionId": "sess_92144deb-3815-485a-b2ef-0c8e16e15d5d",
+        "timestamp": 1796657776702
+      },
+      {
+        "executionId": "58e2276b-9f73-46b7-a4d5-2b8f00cf26fd",
+        "chatSessionId": "sess_92144deb-3815-485a-b2ef-0c8e16e15d5d",
+        "timestamp": 1796745841577
+      },
+      {
+        "executionId": "58e2276b-9f73-46b7-a4d5-2b8f00cf26fd",
+        "chatSessionId": "sess_92144deb-3815-485a-b2ef-0c8e16e15d5d",
+        "timestamp": 1796746610030
+      }
+    ],
+    "9.3 Add the meeting-pack download route in `backend/app/api/companion.py`": [
+      {
+        "executionId": "c632823f-98be-46e9-abea-2eeff42f95cf",
+        "chatSessionId": "sess_92144deb-3815-485a-b2ef-0c8e16e15d5d",
+        "timestamp": 1796657776865
+      },
+      {
+        "executionId": "58e2276b-9f73-46b7-a4d5-2b8f00cf26fd",
+        "chatSessionId": "sess_92144deb-3815-485a-b2ef-0c8e16e15d5d",
+        "timestamp": 1796745843036
+      },
+      {
+        "executionId": "58e2276b-9f73-46b7-a4d5-2b8f00cf26fd",
+        "chatSessionId": "sess_92144deb-3815-485a-b2ef-0c8e16e15d5d",
+        "timestamp": 1796746610896
+      }
+    ],
+    "9.4 Add frontend types and API client functions": [
+      {
+        "executionId": "c632823f-98be-46e9-abea-2eeff42f95cf",
+        "chatSessionId": "sess_92144deb-3815-485a-b2ef-0c8e16e15d5d",
+        "timestamp": 1796657777064
+      },
+      {
+        "executionId": "58e2276b-9f73-46b7-a4d5-2b8f00cf26fd",
+        "chatSessionId": "sess_92144deb-3815-485a-b2ef-0c8e16e15d5d",
+        "timestamp": 1796741801214
+      },
+      {
+        "executionId": "58e2276b-9f73-46b7-a4d5-2b8f00cf26fd",
+        "chatSessionId": "sess_92144deb-3815-485a-b2ef-0c8e16e15d5d",
+        "timestamp": 1796745835194
+      }
+    ],
+    "9.5 Build the stakeholder views on the title page": [
+      {
+        "executionId": "c632823f-98be-46e9-abea-2eeff42f95cf",
+        "chatSessionId": "sess_92144deb-3815-485a-b2ef-0c8e16e15d5d",
+        "timestamp": 1796657777210
+      },
+      {
+        "executionId": "58e2276b-9f73-46b7-a4d5-2b8f00cf26fd",
+        "chatSessionId": "sess_92144deb-3815-485a-b2ef-0c8e16e15d5d",
+        "timestamp": 1796745843867
+      },
+      {
+        "executionId": "58e2276b-9f73-46b7-a4d5-2b8f00cf26fd",
+        "chatSessionId": "sess_92144deb-3815-485a-b2ef-0c8e16e15d5d",
+        "timestamp": 1796746611905
+      }
+    ],
+    "9.6 Build the Assurance reports page": [
+      {
+        "executionId": "c632823f-98be-46e9-abea-2eeff42f95cf",
+        "chatSessionId": "sess_92144deb-3815-485a-b2ef-0c8e16e15d5d",
+        "timestamp": 1796657777370
+      },
+      {
+        "executionId": "58e2276b-9f73-46b7-a4d5-2b8f00cf26fd",
+        "chatSessionId": "sess_92144deb-3815-485a-b2ef-0c8e16e15d5d",
+        "timestamp": 1796745845043
+      },
+      {
+        "executionId": "58e2276b-9f73-46b7-a4d5-2b8f00cf26fd",
+        "chatSessionId": "sess_92144deb-3815-485a-b2ef-0c8e16e15d5d",
+        "timestamp": 1796746612894
+      }
+    ],
+    "9.7 Extend the Greenlight Memo in `frontend/app/titles/[id]/_components/greenlight-memo.tsx`": [
+      {
+        "executionId": "c632823f-98be-46e9-abea-2eeff42f95cf",
+        "chatSessionId": "sess_92144deb-3815-485a-b2ef-0c8e16e15d5d",
+        "timestamp": 1796657777512
+      },
+      {
+        "executionId": "58e2276b-9f73-46b7-a4d5-2b8f00cf26fd",
+        "chatSessionId": "sess_92144deb-3815-485a-b2ef-0c8e16e15d5d",
+        "timestamp": 1796745845373
+      },
+      {
+        "executionId": "58e2276b-9f73-46b7-a4d5-2b8f00cf26fd",
+        "chatSessionId": "sess_92144deb-3815-485a-b2ef-0c8e16e15d5d",
+        "timestamp": 1796746613620
+      }
+    ],
+    "10.1 Update the In_App_Guide `frontend/app/guide/page.tsx`": [
+      {
+        "executionId": "c632823f-98be-46e9-abea-2eeff42f95cf",
+        "chatSessionId": "sess_92144deb-3815-485a-b2ef-0c8e16e15d5d",
+        "timestamp": 1796657777666
+      },
+      {
+        "executionId": "58e2276b-9f73-46b7-a4d5-2b8f00cf26fd",
+        "chatSessionId": "sess_92144deb-3815-485a-b2ef-0c8e16e15d5d",
+        "timestamp": 1796746618951
+      },
+      {
+        "executionId": "58e2276b-9f73-46b7-a4d5-2b8f00cf26fd",
+        "chatSessionId": "sess_92144deb-3815-485a-b2ef-0c8e16e15d5d",
+        "timestamp": 1796794250154
+      }
+    ],
+    "10.2 Update the guide tests in `frontend/app/guide/page.test.tsx` and `frontend/app/guide/presentations.test.ts`": [
+      {
+        "executionId": "c632823f-98be-46e9-abea-2eeff42f95cf",
+        "chatSessionId": "sess_92144deb-3815-485a-b2ef-0c8e16e15d5d",
+        "timestamp": 1796657777822
+      },
+      {
+        "executionId": "58e2276b-9f73-46b7-a4d5-2b8f00cf26fd",
+        "chatSessionId": "sess_92144deb-3815-485a-b2ef-0c8e16e15d5d",
+        "timestamp": 1796794340819
+      },
+      {
+        "executionId": "58e2276b-9f73-46b7-a4d5-2b8f00cf26fd",
+        "chatSessionId": "sess_92144deb-3815-485a-b2ef-0c8e16e15d5d",
+        "timestamp": 1796794445290
+      }
+    ],
+    "10.3 Update `CineROI_AI_Calculations_Reference.md`": [
+      {
+        "executionId": "c632823f-98be-46e9-abea-2eeff42f95cf",
+        "chatSessionId": "sess_92144deb-3815-485a-b2ef-0c8e16e15d5d",
+        "timestamp": 1796657777991
+      },
+      {
+        "executionId": "58e2276b-9f73-46b7-a4d5-2b8f00cf26fd",
+        "chatSessionId": "sess_92144deb-3815-485a-b2ef-0c8e16e15d5d",
+        "timestamp": 1796746620418
+      },
+      {
+        "executionId": "58e2276b-9f73-46b7-a4d5-2b8f00cf26fd",
+        "chatSessionId": "sess_92144deb-3815-485a-b2ef-0c8e16e15d5d",
+        "timestamp": 1796794250578
+      }
+    ],
+    "10.4 Update `CineROI_AI_Architecture_And_Data_Flow.md`": [
+      {
+        "executionId": "c632823f-98be-46e9-abea-2eeff42f95cf",
+        "chatSessionId": "sess_92144deb-3815-485a-b2ef-0c8e16e15d5d",
+        "timestamp": 1796657778146
+      },
+      {
+        "executionId": "58e2276b-9f73-46b7-a4d5-2b8f00cf26fd",
+        "chatSessionId": "sess_92144deb-3815-485a-b2ef-0c8e16e15d5d",
+        "timestamp": 1796746621286
+      },
+      {
+        "executionId": "58e2276b-9f73-46b7-a4d5-2b8f00cf26fd",
+        "chatSessionId": "sess_92144deb-3815-485a-b2ef-0c8e16e15d5d",
+        "timestamp": 1796794252044
+      }
+    ],
+    "10.5 Update `CineROI_AI_Complete_Knowledge_Base.md`": [
+      {
+        "executionId": "c632823f-98be-46e9-abea-2eeff42f95cf",
+        "chatSessionId": "sess_92144deb-3815-485a-b2ef-0c8e16e15d5d",
+        "timestamp": 1796657778332
+      },
+      {
+        "executionId": "58e2276b-9f73-46b7-a4d5-2b8f00cf26fd",
+        "chatSessionId": "sess_92144deb-3815-485a-b2ef-0c8e16e15d5d",
+        "timestamp": 1796746622432
+      },
+      {
+        "executionId": "58e2276b-9f73-46b7-a4d5-2b8f00cf26fd",
+        "chatSessionId": "sess_92144deb-3815-485a-b2ef-0c8e16e15d5d",
+        "timestamp": 1796794252964
+      }
+    ],
+    "10.6 Create the Integration_Guide `docs/INTEGRATION.md`": [
+      {
+        "executionId": "c632823f-98be-46e9-abea-2eeff42f95cf",
+        "chatSessionId": "sess_92144deb-3815-485a-b2ef-0c8e16e15d5d",
+        "timestamp": 1796657778492
+      },
+      {
+        "executionId": "58e2276b-9f73-46b7-a4d5-2b8f00cf26fd",
+        "chatSessionId": "sess_92144deb-3815-485a-b2ef-0c8e16e15d5d",
+        "timestamp": 1796746622652
+      },
+      {
+        "executionId": "58e2276b-9f73-46b7-a4d5-2b8f00cf26fd",
+        "chatSessionId": "sess_92144deb-3815-485a-b2ef-0c8e16e15d5d",
+        "timestamp": 1796794253250
+      }
+    ],
+    "10.7 Update `docs/PRODUCTION.md`": [
+      {
+        "executionId": "c632823f-98be-46e9-abea-2eeff42f95cf",
+        "chatSessionId": "sess_92144deb-3815-485a-b2ef-0c8e16e15d5d",
+        "timestamp": 1796657778635
+      },
+      {
+        "executionId": "58e2276b-9f73-46b7-a4d5-2b8f00cf26fd",
+        "chatSessionId": "sess_92144deb-3815-485a-b2ef-0c8e16e15d5d",
+        "timestamp": 1796794262621
+      },
+      {
+        "executionId": "58e2276b-9f73-46b7-a4d5-2b8f00cf26fd",
+        "chatSessionId": "sess_92144deb-3815-485a-b2ef-0c8e16e15d5d",
+        "timestamp": 1796794333576
+      }
+    ],
+    "10.8 Update `docs/OVERVIEW.md` and `README.md`": [
+      {
+        "executionId": "c632823f-98be-46e9-abea-2eeff42f95cf",
+        "chatSessionId": "sess_92144deb-3815-485a-b2ef-0c8e16e15d5d",
+        "timestamp": 1796657778774
+      },
+      {
+        "executionId": "58e2276b-9f73-46b7-a4d5-2b8f00cf26fd",
+        "chatSessionId": "sess_92144deb-3815-485a-b2ef-0c8e16e15d5d",
+        "timestamp": 1796794262957
+      },
+      {
+        "executionId": "58e2276b-9f73-46b7-a4d5-2b8f00cf26fd",
+        "chatSessionId": "sess_92144deb-3815-485a-b2ef-0c8e16e15d5d",
+        "timestamp": 1796794335085
+      }
+    ],
+    "10.9 Regenerate the NotebookLM export": [
+      {
+        "executionId": "c632823f-98be-46e9-abea-2eeff42f95cf",
+        "chatSessionId": "sess_92144deb-3815-485a-b2ef-0c8e16e15d5d",
+        "timestamp": 1796657778924
+      },
+      {
+        "executionId": "58e2276b-9f73-46b7-a4d5-2b8f00cf26fd",
+        "chatSessionId": "sess_92144deb-3815-485a-b2ef-0c8e16e15d5d",
+        "timestamp": 1796794449949
+      },
+      {
+        "executionId": "58e2276b-9f73-46b7-a4d5-2b8f00cf26fd",
+        "chatSessionId": "sess_92144deb-3815-485a-b2ef-0c8e16e15d5d",
+        "timestamp": 1796798417304
+      }
+    ],
+    "10.10 Add a documentation hygiene test in `backend/tests/docs/test_docs_hygiene.py`": [
+      {
+        "executionId": "c632823f-98be-46e9-abea-2eeff42f95cf",
+        "chatSessionId": "sess_92144deb-3815-485a-b2ef-0c8e16e15d5d",
+        "timestamp": 1796657779103
+      },
+      {
+        "executionId": "58e2276b-9f73-46b7-a4d5-2b8f00cf26fd",
+        "chatSessionId": "sess_92144deb-3815-485a-b2ef-0c8e16e15d5d",
+        "timestamp": 1796794342094
+      },
+      {
+        "executionId": "58e2276b-9f73-46b7-a4d5-2b8f00cf26fd",
+        "chatSessionId": "sess_92144deb-3815-485a-b2ef-0c8e16e15d5d",
+        "timestamp": 1796794444713
+      }
+    ],
+    "11. Final checkpoint — full backend and frontend suites with the demo-invariance guard": [
+      {
+        "executionId": "64dd9bde-e515-4efa-b485-315fe371ca62",
+        "chatSessionId": "sess_f1930fdd-515b-4d1b-b4da-d152f6c6de9f",
+        "timestamp": 1796804784011
+      },
+      {
+        "executionId": "64dd9bde-e515-4efa-b485-315fe371ca62",
+        "chatSessionId": "sess_f1930fdd-515b-4d1b-b4da-d152f6c6de9f",
+        "timestamp": 1796804784571
+      },
+      {
+        "executionId": "2643b722-32d0-4fbf-832d-b915f5029381",
+        "chatSessionId": "sess_952eca58-380a-4431-bd67-f5e9572cdcb7",
+        "timestamp": 1796804799215
+      },
+      {
+        "executionId": "2643b722-32d0-4fbf-832d-b915f5029381",
+        "chatSessionId": "sess_952eca58-380a-4431-bd67-f5e9572cdcb7",
+        "timestamp": 1796804936225
+      },
+      {
+        "executionId": "2643b722-32d0-4fbf-832d-b915f5029381",
+        "chatSessionId": "sess_952eca58-380a-4431-bd67-f5e9572cdcb7",
+        "timestamp": 1796805665635
+      },
+      {
+        "executionId": "8c99d3c0-e09c-4932-b6cd-5ab005922554",
+        "chatSessionId": "sess_952eca58-380a-4431-bd67-f5e9572cdcb7",
+        "timestamp": 1796805733411
+      },
+      {
+        "executionId": "8c99d3c0-e09c-4932-b6cd-5ab005922554",
+        "chatSessionId": "sess_952eca58-380a-4431-bd67-f5e9572cdcb7",
+        "timestamp": 1796808737895
+      },
+      {
+        "executionId": "f6479b8f-13f1-4138-83a6-351de6c7ae45",
+        "chatSessionId": "sess_952eca58-380a-4431-bd67-f5e9572cdcb7",
+        "timestamp": 1796809750819
+      },
+      {
+        "executionId": "f6479b8f-13f1-4138-83a6-351de6c7ae45",
+        "chatSessionId": "sess_952eca58-380a-4431-bd67-f5e9572cdcb7",
+        "timestamp": 1796810128700
+      },
+      {
+        "executionId": "9ca8dc54-5281-4c9d-b246-55970a810524",
+        "chatSessionId": "sess_952eca58-380a-4431-bd67-f5e9572cdcb7",
+        "timestamp": 1796810737259
+      }
+    ],
+    "1. Wave 1 — Pure domain core": [
+      {
+        "executionId": "b293d219-4189-4421-885e-4a4b6d392f1c",
+        "chatSessionId": "sess_92144deb-3815-485a-b2ef-0c8e16e15d5d",
+        "timestamp": 1796663797537
+      }
+    ],
+    "3. Wave 2 — Engine layer and human API": [
+      {
+        "executionId": "b293d219-4189-4421-885e-4a4b6d392f1c",
+        "chatSessionId": "sess_92144deb-3815-485a-b2ef-0c8e16e15d5d",
+        "timestamp": 1796680967016
+      }
+    ],
+    "5.10 Raise the native cost cap in the database and backend (Change A; depends on 5.1)": [
+      {
+        "executionId": "58e2276b-9f73-46b7-a4d5-2b8f00cf26fd",
+        "chatSessionId": "sess_92144deb-3815-485a-b2ef-0c8e16e15d5d",
+        "timestamp": 1796712500549
+      },
+      {
+        "executionId": "58e2276b-9f73-46b7-a4d5-2b8f00cf26fd",
+        "chatSessionId": "sess_92144deb-3815-485a-b2ef-0c8e16e15d5d",
+        "timestamp": 1796712568412
+      },
+      {
+        "executionId": "58e2276b-9f73-46b7-a4d5-2b8f00cf26fd",
+        "chatSessionId": "sess_92144deb-3815-485a-b2ef-0c8e16e15d5d",
+        "timestamp": 1796715710083
+      }
+    ],
+    "5.11 Raise the native cost cap in the frontend (Change A; depends on 5.10)": [
+      {
+        "executionId": "58e2276b-9f73-46b7-a4d5-2b8f00cf26fd",
+        "chatSessionId": "sess_92144deb-3815-485a-b2ef-0c8e16e15d5d",
+        "timestamp": 1796712500750
+      },
+      {
+        "executionId": "58e2276b-9f73-46b7-a4d5-2b8f00cf26fd",
+        "chatSessionId": "sess_92144deb-3815-485a-b2ef-0c8e16e15d5d",
+        "timestamp": 1796715748774
+      },
+      {
+        "executionId": "58e2276b-9f73-46b7-a4d5-2b8f00cf26fd",
+        "chatSessionId": "sess_92144deb-3815-485a-b2ef-0c8e16e15d5d",
+        "timestamp": 1796720996644
+      }
+    ],
+    "5.12 Add the verdict cap to the FALLBACK category (Change B; depends on 1.2, 1.4, 3.4)": [
+      {
+        "executionId": "58e2276b-9f73-46b7-a4d5-2b8f00cf26fd",
+        "chatSessionId": "sess_92144deb-3815-485a-b2ef-0c8e16e15d5d",
+        "timestamp": 1796712500844
+      },
+      {
+        "executionId": "58e2276b-9f73-46b7-a4d5-2b8f00cf26fd",
+        "chatSessionId": "sess_92144deb-3815-485a-b2ef-0c8e16e15d5d",
+        "timestamp": 1796712569405
+      },
+      {
+        "executionId": "58e2276b-9f73-46b7-a4d5-2b8f00cf26fd",
+        "chatSessionId": "sess_92144deb-3815-485a-b2ef-0c8e16e15d5d",
+        "timestamp": 1796715710400
+      }
+    ],
+    "5.13 (PBT) Write the verdict cap property test in `backend/tests/domain/test_categorisation_cap_properties.py` (Change B; depends on 5.12)": [
+      {
+        "executionId": "58e2276b-9f73-46b7-a4d5-2b8f00cf26fd",
+        "chatSessionId": "sess_92144deb-3815-485a-b2ef-0c8e16e15d5d",
+        "timestamp": 1796712500933
+      },
+      {
+        "executionId": "58e2276b-9f73-46b7-a4d5-2b8f00cf26fd",
+        "chatSessionId": "sess_92144deb-3815-485a-b2ef-0c8e16e15d5d",
+        "timestamp": 1796715749814
+      },
+      {
+        "executionId": "58e2276b-9f73-46b7-a4d5-2b8f00cf26fd",
+        "chatSessionId": "sess_92144deb-3815-485a-b2ef-0c8e16e15d5d",
+        "timestamp": 1796720997219
+      }
+    ],
+    "5.14 Re-model on a changed integration submission (Change C; depends on 5.6)": [
+      {
+        "executionId": "58e2276b-9f73-46b7-a4d5-2b8f00cf26fd",
+        "chatSessionId": "sess_92144deb-3815-485a-b2ef-0c8e16e15d5d",
+        "timestamp": 1796712501016
+      },
+      {
+        "executionId": "58e2276b-9f73-46b7-a4d5-2b8f00cf26fd",
+        "chatSessionId": "sess_92144deb-3815-485a-b2ef-0c8e16e15d5d",
+        "timestamp": 1796712570099
+      },
+      {
+        "executionId": "58e2276b-9f73-46b7-a4d5-2b8f00cf26fd",
+        "chatSessionId": "sess_92144deb-3815-485a-b2ef-0c8e16e15d5d",
+        "timestamp": 1796715710853
+      }
+    ],
+    "5.15 Add the illustrative label to the bundle and the integration response (Rule D; depends on 5.12, 5.14)": [
+      {
+        "executionId": "58e2276b-9f73-46b7-a4d5-2b8f00cf26fd",
+        "chatSessionId": "sess_92144deb-3815-485a-b2ef-0c8e16e15d5d",
+        "timestamp": 1796712501108
+      },
+      {
+        "executionId": "58e2276b-9f73-46b7-a4d5-2b8f00cf26fd",
+        "chatSessionId": "sess_92144deb-3815-485a-b2ef-0c8e16e15d5d",
+        "timestamp": 1796715750714
+      },
+      {
+        "executionId": "58e2276b-9f73-46b7-a4d5-2b8f00cf26fd",
+        "chatSessionId": "sess_92144deb-3815-485a-b2ef-0c8e16e15d5d",
+        "timestamp": 1796720997662
+      }
+    ],
+    "5. Wave 3 — Integration contract": [
+      {
+        "executionId": "58e2276b-9f73-46b7-a4d5-2b8f00cf26fd",
+        "chatSessionId": "sess_92144deb-3815-485a-b2ef-0c8e16e15d5d",
+        "timestamp": 1796720997948
+      }
+    ],
+    "7. Wave 4 — Reports": [
+      {
+        "executionId": "58e2276b-9f73-46b7-a4d5-2b8f00cf26fd",
+        "chatSessionId": "sess_92144deb-3815-485a-b2ef-0c8e16e15d5d",
+        "timestamp": 1796740226711
+      }
+    ],
+    "9. Wave 5 — Meeting pack and frontend stakeholder views": [
+      {
+        "executionId": "58e2276b-9f73-46b7-a4d5-2b8f00cf26fd",
+        "chatSessionId": "sess_92144deb-3815-485a-b2ef-0c8e16e15d5d",
+        "timestamp": 1796746613737
+      }
+    ],
+    "10. Wave 6 — Documentation and in-app guidance": [
+      {
+        "executionId": "58e2276b-9f73-46b7-a4d5-2b8f00cf26fd",
+        "chatSessionId": "sess_92144deb-3815-485a-b2ef-0c8e16e15d5d",
+        "timestamp": 1796798417581
+      }
+    ],
+    "9.8 Write Vitest component tests for the new views": [
+      {
+        "executionId": "64dd9bde-e515-4efa-b485-315fe371ca62",
+        "chatSessionId": "sess_f1930fdd-515b-4d1b-b4da-d152f6c6de9f",
+        "timestamp": 1796804784334
+      },
+      {
+        "executionId": "2643b722-32d0-4fbf-832d-b915f5029381",
+        "chatSessionId": "sess_952eca58-380a-4431-bd67-f5e9572cdcb7",
+        "timestamp": 1796804799114
+      },
+      {
+        "executionId": "2643b722-32d0-4fbf-832d-b915f5029381",
+        "chatSessionId": "sess_952eca58-380a-4431-bd67-f5e9572cdcb7",
+        "timestamp": 1796804805972
+      },
+      {
+        "executionId": "2643b722-32d0-4fbf-832d-b915f5029381",
+        "chatSessionId": "sess_952eca58-380a-4431-bd67-f5e9572cdcb7",
+        "timestamp": 1796804932689
+      }
+    ]
+  }
+}

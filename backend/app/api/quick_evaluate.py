@@ -38,6 +38,7 @@ from pydantic import BaseModel, Field, field_validator
 
 from app.api.deps import GuardrailsEngineDep, SessionDep, require_operation
 from app.core.errors import UnsupportedFormatError
+from app.core.gate import gate_mode, high_budget_threshold_usd
 from app.domain import drivers, negotiation
 from app.domain.metadata import derive_production_scale
 from app.domain.momentum import Production_Stage
@@ -56,9 +57,6 @@ from app.schemas.api import (
 router = APIRouter(prefix="/titles", tags=["titles"])
 
 _SUPPORTED_CURRENCIES = ("USD", "INR", "EUR", "GBP")
-
-# High-budget sign-off threshold in base currency (R20.3).
-_HIGH_BUDGET_USD = Decimal("25000000")
 
 
 class QuickEvaluateRequest(BaseModel):
@@ -130,8 +128,10 @@ class QuickEvaluateRequest(BaseModel):
     @field_validator("acquisition_cost_or_budget")
     @classmethod
     def _cost_range(cls, v: Decimal) -> Decimal:
-        if not (Decimal("0.01") <= v <= Decimal("999999999.99")):
-            raise ValueError("acquisition_cost_or_budget must be 0.01..999999999.99")
+        if not (Decimal("0.01") <= v <= Decimal("999999999999.99")):
+            raise ValueError(
+                "acquisition_cost_or_budget must be 0.01..999999999999.99"
+            )
         return v
 
     @field_validator("production_stage")
@@ -203,6 +203,10 @@ class GovernanceOut(BaseModel):
     required: bool
     required_roles: list[str] = Field(default_factory=list)
     note: str
+    #: Gate_Mode in effect (R8.6); additive, optional for older clients.
+    gate_mode: str | None = None
+    #: True when the gate is advisory-only (does not block finalization).
+    advisory: bool | None = None
 
 
 class MetadataProfileOut(BaseModel):
@@ -466,7 +470,12 @@ async def quick_evaluate(
     status = str(result["recommendation_status"])
     normalized = result.get("normalized_cost_usd")
 
-    required = status == "GREENLIGHT" and normalized is not None and Decimal(normalized) > _HIGH_BUDGET_USD
+    required = (
+        status == "GREENLIGHT"
+        and normalized is not None
+        and Decimal(normalized) > high_budget_threshold_usd()
+    )
+    mode = gate_mode()
     governance = GovernanceOut(
         required=required,
         required_roles=["CHIEF_CONTENT_OFFICER", "CFO"] if required else [],
@@ -475,6 +484,8 @@ async def quick_evaluate(
             if required
             else "No executive sign-off required for this decision."
         ),
+        gate_mode=mode,
+        advisory=mode == "ADVISORY",
     )
 
     checks = _raw_checks(result)

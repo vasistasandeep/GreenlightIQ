@@ -406,8 +406,8 @@ export function AssetForm({ onSubmit, submitting }: AssetFormProps) {
     if (!titleName.trim()) return setError("Title name is required.");
     if (!synopsis.trim()) return setError("A logline / synopsis is required.");
     const costN = parseShorthandAmount(cost) ?? NaN;
-    if (!Number.isFinite(costN) || costN < 0.01 || costN > 999_999_999.99) {
-      return setError("Cost must be between 0.01 and 999,999,999.99 (e.g. 12 Cr, 1.5M, 500k).");
+    if (!Number.isFinite(costN) || costN < 0.01 || costN > 999_999_999_999.99) {
+      return setError("Cost must be between 0.01 and 999,999,999,999.99 (e.g. 128 Cr, 1.5M, 500k).");
     }
 
     const payload: QuickEvaluateRequest = {

@@ -1096,6 +1096,94 @@ Requirement groups:
   it is labeled **PROXY / illustrative**; the reported accuracy is proxy accuracy on
   open-data/synthetic labels, never real-world accuracy.
 
+## 20. Greenlighting Decision Companion (additive)
+
+CineROI complements the organisation's external greenlighting workflow (ARTHA). It is a
+**decision-support layer**: it models a title, shows the numbers and a verdict, and hands
+the result over. It does **not** run approvals, send-back, SAP posting or Deal Memo
+generation. Everything below is additive; the four-guardrail verdict, the seeded demo
+(15 titles, $116.9M total, 3.48x portfolio multiple, 7 GREENLIGHT / 3 NEGOTIATE HARD /
+5 PASS) and all existing endpoints are unchanged.
+
+> **Illustrative, based on modeled cash flows.** Modeled IRR and Gross_Margin are
+> illustrative and based on modeled cash flows. They are not audited financial results.
+> The UI carries this label wherever they appear.
+
+### 20.1 The figures
+
+- **IRR:** computed from a title's cash-flow series (monthly rate, annualised). It is
+  reported as not computable when the series lacks both a positive and a negative flow.
+- **Gross_Margin:** margin percentage of the revenue basis over the cost (USD-normalised);
+  null when the basis is unavailable.
+- **Variance:** the difference between a Benchmark figure and a Finalised figure, shown
+  per figure with its direction. Finalised inputs come from the commercial team; the
+  Benchmark is what the model produced.
+
+### 20.2 Categorisation (A+ / A / B / C)
+
+Each title gets a category from configurable, inclusive minimum thresholds (A+, A, B, C
+otherwise). A **FALLBACK verdict cap** protects against optimistic placeholders: when the
+driving inputs are FALLBACK values, a NEGOTIATE HARD verdict is capped at **B** and a PASS
+at **C**. **SUPPLIED** inputs are never capped. For example, The Ledger's raw A becomes B
+under the cap. Invalid thresholds fail at startup rather than being partially applied.
+
+### 20.3 Routing preview (advisory)
+
+A read-only preview of which approval tier a deal would fall into, by deal cost in INR:
+below Rs 5 Cr, Rs 5 Cr to Rs 128 Cr, and Rs 128 Cr and above (which adds a further
+decision step). The tiers are data, not code. The preview is **advisory only**: it names
+role labels, never assigns people, and is **illustrative / pending business
+confirmation**.
+
+### 20.4 Verdict comparison
+
+A side-by-side of the **Benchmark verdict** and the **Finalised-Figures verdict** for the
+same title. It is **read-only and never persisted**: it recomputes on request and writes
+nothing. Finalised inputs may be entered by **CONTENT_BUYER, CHIEF_CONTENT_OFFICER** and
+**CFO**; the views themselves are open to all roles.
+
+### 20.5 Stakeholder views
+
+Four views on the title page present the same data for different readers: **Programming**,
+**Business Head**, **FBP** (finance) and **Committee**. They share one data bundle
+(`GET /titles/{id}/companion`) so the numbers always agree. Finalised figures are posted to
+`POST /titles/{id}/companion/inputs`.
+
+### 20.6 Meeting_Pack
+
+`GET /titles/{id}/meeting-pack` downloads a PowerPoint deck of the title's figures,
+categorisation, routing preview and verdict comparison for the committee meeting. Each
+download is **audited**.
+
+### 20.7 Reports (`/reports`)
+
+- **Success funnel:** how many titles reach each deal stage.
+- **Accuracy:** forecast error (MAPE) over time against actuals.
+- **Turnaround and ageing:** time between stages, derived **only from `deal_stage_transition`
+  audit entries** (no separate timestamps are kept).
+
+Endpoints: `GET /reports/funnel`, `/reports/accuracy`, `/reports/turnaround`.
+
+### 20.8 Integration interface
+
+A versioned REST interface (`/integration/v1`) lets the external workflow submit a title and
+read back the latest evaluation: `POST /titles/{external_id}/evaluations` and
+`GET /titles/{external_id}/evaluation`. Submissions carry an **Idempotency-Key** so a retry
+replays the stored result. A resubmission takes one of two paths: **REMODELED** (the title
+is re-modeled) or **FIGURES_ONLY** (only the supplied figures are recomputed). See
+`docs/INTEGRATION.md` for the full contract.
+
+### 20.9 Gate_Mode
+
+A configuration switch for the existing high-budget gate. **BUILT_IN** (default) keeps the
+in-product approval gate (Section 9.2). **ADVISORY** is optional: the gate is shown as
+advice and the external workflow owns the approval. The value is validated at startup; an
+unknown value stops the service.
+
+### 20.10 Limits
+
+The native cost cap is raised to **999,999,999,999.99** so very large deals can be entered.
+
 ---
 
 *End of knowledge base. This document reflects the platform as of the latest commit on the

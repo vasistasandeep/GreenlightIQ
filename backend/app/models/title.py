@@ -46,7 +46,7 @@ class Title(Base):
             name="ck_titles_asset_type",
         ),
         CheckConstraint(
-            "acquisition_cost_or_budget BETWEEN 0.01 AND 999999999.99",
+            "acquisition_cost_or_budget BETWEEN 0.01 AND 999999999999.99",
             name="ck_titles_acquisition_cost_range",
         ),
         CheckConstraint(

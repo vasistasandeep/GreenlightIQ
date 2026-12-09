@@ -203,7 +203,7 @@ _ASSET_TYPES = ["ORIGINAL_SERIES", "ORIGINAL_FILM", "LICENSED_LIBRARY", "CO_PROD
 # Non-empty, non-blank title names so the record passes required-field validation.
 _title_name = st.text(min_size=1, max_size=40).map(lambda s: s.strip()).filter(bool)
 
-# Acquisition cost strictly inside the inclusive [0.01, 999999999.99] range so the
+# Acquisition cost strictly inside the inclusive [0.01, 999999999999.99] range so the
 # record always validates and is accepted (R1.8).
 _cost = st.integers(min_value=1, max_value=5_000_000).map(lambda n: f"{n}.00")
 

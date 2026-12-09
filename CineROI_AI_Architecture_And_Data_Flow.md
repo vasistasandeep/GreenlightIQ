@@ -622,6 +622,125 @@ ride in `model_versions.guardrail_params` alongside the churn / content-eval blo
 
 ---
 
+## 7f. The Greenlighting Decision Companion (advisory layer beside the external workflow)
+
+CineROI is a **decision-support companion**, not the greenlighting workflow itself. The
+organisation's greenlighting workflow runs in an external system (ARTHA), which remains the
+**system of record for approvals**. CineROI sits beside it: ARTHA calls CineROI at its
+evaluation steps, and CineROI returns the benchmark verdict plus supporting figures. There is
+no SAP link, no approval step, and no Deal Memo inside CineROI.
+
+```mermaid
+flowchart LR
+    subgraph EXT["External greenlighting workflow (ARTHA) - system of record"]
+        STEP["Evaluation step
+        (cost, title fields, optional finalised figures)"]
+        APPR["Approval chain
+        (owned by ARTHA)"]
+    end
+    subgraph CIQ["CineROI companion"]
+        AUTH["Service auth
+        signed credential + allow-list
+        + rate limit (Redis db 2)"]
+        IDEM[("Idempotency table
+        pg_advisory_xact_lock")]
+        ENG["Guardrails Engine
+        (unchanged) -> benchmark verdict"]
+        COMP["Companion engine
+        IRR / margin / variance, category,
+        routing preview, side-by-side verdict"]
+        AUD[("Audit log
+        actor NULL, caller in after_value")]
+    end
+    STEP -->|"POST .../evaluations
+    Idempotency-Key"| AUTH
+    AUTH --> IDEM
+    IDEM -->|new key| ENG
+    ENG --> COMP
+    COMP --> AUD
+    COMP -->|"Integration response + links
+    (memo, meeting pack)"| STEP
+    IDEM -->|"same key, same payload:
+    stored response"| STEP
+    STEP --> APPR
+    COMP -. "advisory routing preview only" .-> APPR
+```
+
+**Integration flow.** ARTHA submits a title under its own external ID with
+`POST /api/v1/integration/v1/titles/{external_id}/evaluations` and reads the latest stored
+result back with `GET /api/v1/integration/v1/titles/{external_id}/evaluation` (a read that
+writes nothing). The first submission creates the title; each later submission with a new key
+appends a title version. The response carries the benchmark verdict, the four checks, the
+target purchase ceiling, IRR, gross margin, variance, the premiere category, the routing
+preview, links to the meeting pack and memo, the model-version stamp, and the API version.
+Money and percentages are serialised as strings. A bad or missing field returns a field-level
+422 and stores nothing.
+
+**Re-model on changed inputs.** On a later submission CineROI compares the modeling inputs
+(cost and title fields) with those recorded for the previous version. If they differ, the
+path is `REMODELED`: the title row is refreshed, the content-eval inputs are re-derived and
+the guardrails run again, so the verdict is never reported on stale inputs. If only finalised
+figures or a score changed, the path is `FIGURES_ONLY`: the earlier modeled inputs are reused.
+
+**Service authentication.** Service callers use a separate signed, expiring credential sent in
+the `X-Service-Credential` header, signed with a secret distinct from the user-session secret
+(production refuses to start if it is unset or equal). The verifier checks signature, service
+marker, caller name, expiry, a maximum lifetime (`CINEROI_SERVICE_CREDENTIAL_MAX_DAYS`, default
+90), the allow-list (`CINEROI_INTEGRATION_ALLOWED_CALLERS`; empty allows nobody) and the
+revocation list. Failures return 401. A per-caller per-minute rate limit uses Redis database 2
+(the Celery broker and result backend use 0 and 1); it falls back to an in-process counter if
+Redis is down and returns 429 with `Retry-After` when exceeded. A service credential is
+rejected with 403 on every human-user route. Operators mint credentials with
+`backend/scripts/mint_service_credential.py`.
+
+**Idempotency.** Every submission needs an `Idempotency-Key` header. Inside one transaction,
+CineROI takes a Postgres `pg_advisory_xact_lock` on the caller and external ID, so concurrent
+submissions for one title run one at a time. It then looks up an unexpired record in the
+`integration_requests` table (migration `0006`, which also adds the `integration_title_map`
+table; both are new, no existing table changes). The same key with the same payload returns
+the stored response and writes no title, version, or audit entry. The same key with a
+different payload returns 409 `IDEMPOTENCY_CONFLICT`. A unique constraint is the backstop for
+a race. Records are kept for a configurable period (default 30 days). Migration `0007` raises
+the native cost cap on `titles` to 999,999,999,999.99 and changes nothing else.
+
+**Audit.** Service-initiated audit entries have `actor_id` NULL and the caller name inside
+`after_value`. Entries stay append-only, with the model version attached.
+
+**Advisory routing, no second approval chain.** The routing preview maps the INR-equivalent
+cost to a cost tier and an ordered list of approver **role labels**. It is labelled
+"advisory; ARTHA is the system of record for approvals". It creates no CineROI users or roles,
+and no approve, reject, send-back or submit action exists for any ARTHA step. Stakeholder
+views (Programming, FBP, Business Head, Committee, Assurance) are sections of existing pages
+or responses, not workflows.
+
+**Gate mode.** `CINEROI_GATE_MODE` is `BUILT_IN` (default; the built-in dual sign-off gate
+blocks finalisation of large deals) or `ADVISORY` (the gate is reported but does not block, so
+ARTHA's chain is the only gate). The quick-evaluate response reports the mode in effect.
+
+**Finalised figures and the side-by-side verdict.** When ARTHA supplies finalised figures,
+CineROI shows the verdict computed on them **next to** the benchmark verdict. The comparison is
+computed on demand, **never persisted**, and never changes `recommendation_status`, the deal
+stage, or the gate. IRR, margin, variance, category and routing are pure additive outputs; the
+benchmark verdict is untouched.
+
+**Configuration.** Companion settings (category thresholds, fallback weights, IRR horizon,
+revenue basis, routing tiers, FX override, ageing buckets) live in
+`model_versions.guardrail_params["companion"]`. They are validated at startup when the
+database is reachable, otherwise on each resolve. An invalid block fails closed with 500
+`COMPANION_CONFIG_INVALID`. Model versions are immutable, so
+`backend/scripts/set_companion_config.py` validates a block (`--dry-run` available) and forks
+a new active version; the earlier version keeps stamping the outputs it produced.
+
+**Reports and meeting pack.** Three read-only reports (`/api/v1/reports/funnel`, `/accuracy`,
+`/turnaround`) give the success funnel, predicted-versus-actual accuracy over time, and
+decision turnaround with ageing. They write nothing and carry the model-version stamp. The
+meeting pack (`GET /api/v1/titles/{id}/meeting-pack`) is a PPTX built with python-pptx from
+the same data bundle as the companion view. Its layout comes from a JSON deck template that is
+validated at startup; the renderer reads only the assembled model and the template. Each
+download is audited as `meeting_pack_generated`.
+
+---
+
 ## 8. Trust, Security, and Honesty
 
 - **Deterministic and explainable:** the same inputs always yield the same verdict, and
@@ -630,6 +749,9 @@ ride in `model_versions.guardrail_params` alongside the churn / content-eval blo
 - **Governed:** role-based access control on sensitive actions; dual executive sign-off on
   large greenlights.
 - **Auditable:** an append-only log of every change, with the model version attached.
+- **Advisory beside the external workflow:** the companion (Section 7f) authenticates
+  service callers separately, replays retries idempotently, and never adds a second approval
+  chain; routing is a labelled preview only.
 - **Confidential at rest:** source snapshots and deal terms are encrypted.
 - **Honest in demo:** the AI embedding and a few financial drivers are deterministic
   placeholders in demo mode; the decision, governance, audit, and backtest logic are real.

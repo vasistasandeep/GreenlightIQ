@@ -21,6 +21,7 @@ const LINKS: { href: string; label: string }[] = [
   { href: "/dashboard", label: "Dashboard" },
   { href: "/studio", label: "Asset Studio" },
   { href: "/backtest", label: "Backtest Studio" },
+  { href: "/reports", label: "Reports" },
   { href: "/guide", label: "How It Works" },
 ];
 

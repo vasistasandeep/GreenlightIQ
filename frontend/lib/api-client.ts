@@ -9,7 +9,21 @@
  */
 
 import { clearSessionToken, getSessionToken } from "./session";
+import {
+  normalizeAccuracy,
+  normalizeCompanionBundle,
+  normalizeFunnel,
+  normalizeTurnaround,
+} from "./companion-normalize";
 import type {
+  AccuracyGranularity,
+  AccuracyReport,
+  CompanionBundle,
+  FinalisedInputsRequest,
+  FunnelParams,
+  FunnelReport,
+  MeetingPackDownload,
+  TurnaroundReport,
   ApiErrorEnvelope,
   BacktestAuditRequest,
   BacktestAuditResponse,
@@ -459,4 +473,136 @@ export const api = {
       ...options,
     });
   },
+
+  /**
+   * GET /api/v1/titles/{titleId}/companion - the read-only Decision Companion
+   * bundle. `titleVersion` (a version number or id) recomputes from that stored
+   * version. Decimal strings are normalised to `number | null`.
+   */
+  async getCompanion(
+    titleId: string,
+    titleVersion?: string | number,
+    options?: RequestOptions,
+  ): Promise<CompanionBundle> {
+    const query =
+      titleVersion !== undefined
+        ? `?${new URLSearchParams({ title_version: String(titleVersion) }).toString()}`
+        : "";
+    const raw = await apiFetch<unknown>(`/titles/${titleId}/companion${query}`, {
+      method: "GET",
+      ...options,
+    });
+    return normalizeCompanionBundle(raw);
+  },
+
+  /**
+   * POST /api/v1/titles/{titleId}/companion/inputs - record finalised figures
+   * and/or a Programming Total Score as a new title version; returns the bundle.
+   */
+  async submitFinalisedInputs(
+    titleId: string,
+    body: FinalisedInputsRequest,
+    options?: RequestOptions,
+  ): Promise<CompanionBundle> {
+    const raw = await apiFetch<unknown>(`/titles/${titleId}/companion/inputs`, {
+      method: "POST",
+      body,
+      ...options,
+    });
+    return normalizeCompanionBundle(raw);
+  },
+
+  /**
+   * GET /api/v1/titles/{titleId}/meeting-pack - download the Meeting_Pack PPTX as
+   * a Blob plus the filename from Content-Disposition. Errors use the standard
+   * error envelope.
+   */
+  async downloadMeetingPack(
+    titleId: string,
+    options?: { token?: string },
+  ): Promise<MeetingPackDownload> {
+    const credential = options?.token ?? getSessionToken() ?? undefined;
+    const response = await fetch(`${API_BASE_URL}${API_V1}/titles/${titleId}/meeting-pack`, {
+      method: "GET",
+      headers: {
+        Accept: PPTX_MIME,
+        ...(credential ? { Authorization: `Bearer ${credential}` } : {}),
+      },
+    });
+    if (!response.ok) {
+      let envelope: ApiErrorEnvelope | undefined;
+      try {
+        envelope = (await response.json()) as ApiErrorEnvelope;
+      } catch {
+        envelope = undefined;
+      }
+      if (response.status === 401) {
+        clearSessionToken();
+      }
+      throw new ApiError(
+        response.status,
+        envelope?.message ?? `Request failed with status ${response.status}`,
+        envelope,
+      );
+    }
+    return {
+      blob: await response.blob(),
+      filename:
+        filenameFromContentDisposition(response.headers.get("Content-Disposition")) ??
+        `meeting-pack-${titleId}.pptx`,
+    };
+  },
+
+  /** GET /api/v1/reports/funnel - success funnel by verdict and deal stage. */
+  async getFunnel(params: FunnelParams = {}, options?: RequestOptions): Promise<FunnelReport> {
+    const q = new URLSearchParams();
+    if (params.start) q.set("start", params.start);
+    if (params.end) q.set("end", params.end);
+    const qs = q.toString();
+    const raw = await apiFetch<unknown>(`/reports/funnel${qs ? `?${qs}` : ""}`, {
+      method: "GET",
+      ...options,
+    });
+    return normalizeFunnel(raw);
+  },
+
+  /** GET /api/v1/reports/accuracy - predicted-versus-actual accuracy per period. */
+  async getAccuracy(
+    granularity: AccuracyGranularity = "quarterly",
+    options?: RequestOptions,
+  ): Promise<AccuracyReport> {
+    const raw = await apiFetch<unknown>(
+      `/reports/accuracy?${new URLSearchParams({ granularity }).toString()}`,
+      { method: "GET", ...options },
+    );
+    return normalizeAccuracy(raw);
+  },
+
+  /** GET /api/v1/reports/turnaround - per-stage turnaround and ageing buckets. */
+  async getTurnaround(buckets?: string, options?: RequestOptions): Promise<TurnaroundReport> {
+    const qs = buckets ? `?${new URLSearchParams({ buckets }).toString()}` : "";
+    const raw = await apiFetch<unknown>(`/reports/turnaround${qs}`, {
+      method: "GET",
+      ...options,
+    });
+    return normalizeTurnaround(raw);
+  },
 };
+
+const PPTX_MIME = "application/vnd.openxmlformats-officedocument.presentationml.presentation";
+
+/** Extract a filename from a Content-Disposition header, or `null`. */
+export function filenameFromContentDisposition(header: string | null): string | null {
+  if (!header) return null;
+  const star = /filename\*\s*=\s*(?:UTF-8|utf-8)''([^;]+)/i.exec(header);
+  if (star) {
+    try {
+      return decodeURIComponent(star[1].trim());
+    } catch {
+      /* fall through to the plain filename */
+    }
+  }
+  const plain = /filename\s*=\s*(?:"([^"]+)"|([^;]+))/i.exec(header);
+  const name = plain ? (plain[1] ?? plain[2]).trim() : "";
+  return name || null;
+}

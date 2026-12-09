@@ -21,6 +21,7 @@ from app.models.financial_projection import (
     FinancialProjection,
 )
 from app.models.historical_ground_truth import HistoricalGroundTruth
+from app.models.integration import IntegrationRequest, IntegrationTitleMap
 from app.models.job import JOB_STATUSES, Job
 from app.models.license_term import LicenseTerm
 from app.models.market_telemetry_cache import MarketTelemetryCache
@@ -42,6 +43,8 @@ __all__ = [
     "ExchangeRate",
     "FinancialProjection",
     "HistoricalGroundTruth",
+    "IntegrationRequest",
+    "IntegrationTitleMap",
     "JOB_STATUSES",
     "Job",
     "LicenseTerm",
