@@ -1,4 +1,4 @@
-"""Example tests for ``engines.integration`` (task 5.6), using in-memory fakes.
+﻿"""Example tests for ``engines.integration`` (task 5.6), using in-memory fakes.
 
 Property and real-database concurrency tests belong to task 5.8.
 """
@@ -20,7 +20,7 @@ from app.engines import integration as eng
 from app.schemas.integration import IntegrationEvaluationRequest
 
 NOW = datetime(2026, 1, 1, tzinfo=UTC)
-CALLER = ServiceCaller(name="artha", issued_at=NOW, expires_at=NOW)
+CALLER = ServiceCaller(name="workflow-system", issued_at=NOW, expires_at=NOW)
 STAMP = uuid.uuid4()
 
 
@@ -273,7 +273,7 @@ def test_first_submit_creates_title_version_audit_and_record() -> None:
     assert rig.log.count("evaluate") == 1
     assert rig.log.count("request") == 1
     assert rig.session.commits == 1
-    assert rig.locks == ["artha:EXT-1"]
+    assert rig.locks == ["workflow-system:EXT-1"]
     assert resp.external_id == "EXT-1"
     assert resp.title_version == 1
     assert resp.benchmark_verdict.verdict == "GREENLIGHT"
@@ -284,7 +284,7 @@ def test_first_submit_creates_title_version_audit_and_record() -> None:
     integration = dict(snap["integration"])
     assert integration.pop("modeling_inputs") == eng.modeling_inputs(_payload())
     assert integration == {
-        "service_caller": "artha",
+        "service_caller": "workflow-system",
         "external_id": "EXT-1",
         "request_key": "k1",
     }
@@ -299,7 +299,7 @@ def test_audit_entries_have_null_actor_and_service_caller() -> None:
     assert actions == ["valuation", "integration_evaluation", "companion_inputs"]
     for entry in rig.inner_audit.entries:
         assert entry["actor"] is None
-        assert entry["after"]["actor"] == {"kind": "SERVICE", "service_caller": "artha"}
+        assert entry["after"]["actor"] == {"kind": "SERVICE", "service_caller": "workflow-system"}
 
 
 def test_replay_same_key_same_payload_returns_stored_and_writes_nothing() -> None:

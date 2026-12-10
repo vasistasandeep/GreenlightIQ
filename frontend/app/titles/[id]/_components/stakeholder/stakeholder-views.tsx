@@ -4,7 +4,7 @@
  * StakeholderViews: loads the companion bundle and the session role, then
  * renders the Programming, FBP, Business Head and Committee views. Views are
  * open to all roles; only the finalised-figures form is role-gated. Read-only
- * decision support: no approve / reject / send-back / ARTHA-submit control.
+ * decision support: no approve / reject / send-back / external-submit control.
  */
 
 import { useCallback, useEffect, useState } from "react";

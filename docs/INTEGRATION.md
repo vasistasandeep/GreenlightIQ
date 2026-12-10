@@ -430,7 +430,7 @@ A 4xx response persists nothing. Retry 429 and 5xx responses with the same `Idem
 CineROI is a decision-support companion. It does not:
 
 - **Approve anything.** Its verdict, category and routing are advice. It records no approval on behalf of your workflow, adds no second approval chain, and the Routing_Preview names who would decide without asking them to.
-- **Integrate with SAP.** There is no SAP interface, posting or lookup.
+- **Integrate with an ERP.** There is no ERP interface, posting or lookup.
 - **Create a Deal Memo.** It produces a Meeting_Pack and a Greenlight_Memo for people to read, not a contract document.
 
 Calls to the Integration_API return figures and links. What your workflow does with them is your decision.

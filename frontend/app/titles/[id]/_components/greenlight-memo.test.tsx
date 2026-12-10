@@ -130,7 +130,7 @@ function bundle(over: Partial<CompanionBundle> = {}): CompanionBundle {
       rate: 83,
       rate_date: "2025-01-01",
       rate_source: "EXCHANGE_RATES",
-      label: "Advisory: ARTHA is the system of record",
+      label: "Advisory: the approval system is the system of record",
     },
     section_errors: {},
     figure_sources: {},
@@ -145,7 +145,7 @@ describe("GreenlightMemo companion section", () => {
     expect(screen.getByText("12.5%")).toBeInTheDocument();
     expect(screen.getAllByText(/illustrative, based on modeled cash flows/)).toHaveLength(2);
     expect(screen.getByText("Tier 2")).toBeInTheDocument();
-    expect(screen.getByText(/Advisory: ARTHA/)).toBeInTheDocument();
+    expect(screen.getByText(/Advisory: the approval system/)).toBeInTheDocument();
     expect(screen.getByText("Greenlight Memo")).toBeInTheDocument();
   });
 

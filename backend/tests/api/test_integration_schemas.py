@@ -34,7 +34,7 @@ ON = date(2026, 1, 1)
 
 def _req(**over: Any) -> dict[str, Any]:
     base: dict[str, Any] = {
-        "external_id": "ARTHA-1",
+        "external_id": "EXT-1",
         "title_name": "Night Train",
         "asset_type": "Series",
         "cost": "5000000",
@@ -192,12 +192,12 @@ def test_response_from_bundle_has_string_money_version_and_round_trips() -> None
     collab, tid, _, _ = _setup()
     bundle = _bundle(collab, tid)
     resp = build_integration_response(
-        bundle, external_id="ARTHA-1", target_purchase_ceiling_usd=Decimal("7500000.50")
+        bundle, external_id="EXT-1", target_purchase_ceiling_usd=Decimal("7500000.50")
     )
     wire = json.loads(resp.model_dump_json())
     assert wire["api_version"] == API_VERSION == "1"
     assert "verdict_comparison" not in wire
-    assert wire["external_id"] == "ARTHA-1" and wire["title_version"] == 1
+    assert wire["external_id"] == "EXT-1" and wire["title_version"] == 1
     assert wire["benchmark_verdict"]["target_purchase_ceiling_usd"] == "7500000.50"
     assert len(wire["benchmark_verdict"]["checks"]) == 4
     assert isinstance(wire["finance"]["cost_usd"]["value"], str)

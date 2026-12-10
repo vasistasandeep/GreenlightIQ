@@ -105,7 +105,7 @@ __all__ = [
     "merge_companion_inputs",
 ]
 
-ROUTING_LABEL = "advisory; ARTHA is the system of record for approvals"
+ROUTING_LABEL = "advisory; the approval system is the system of record for approvals"
 SUGGESTION_LABEL = "suggestion only; not a decision"
 EXCHANGE_RATE_UNAVAILABLE = "EXCHANGE_RATE_UNAVAILABLE"
 

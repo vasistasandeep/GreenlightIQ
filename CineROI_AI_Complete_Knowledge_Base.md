@@ -1,4 +1,4 @@
-# CineROI AI - Complete Knowledge Base
+﻿# CineROI AI - Complete Knowledge Base
 
 > A single, self-contained reference to the entire CineROI AI platform: what it is, the
 > business problem it solves, exactly how it decides, every feature and screen, the API
@@ -190,7 +190,7 @@ or NEGOTIATE HARD.
 - **Absolute Churn Cohort** - alongside the churn percentage, an approximate count of
   retained subscribers, labeled as a modeled/derived figure.
 
-Ã¯Â»Â¿---
+ÃƒÂ¯Ã‚Â»Ã‚Â¿---
 
 ### 3.8 Advanced Content-Eval Drivers (optional, default-off)
 
@@ -1098,9 +1098,9 @@ Requirement groups:
 
 ## 20. Greenlighting Decision Companion (additive)
 
-CineROI complements the organisation's external greenlighting workflow (ARTHA). It is a
+CineROI complements the organisation's external greenlighting workflow. It is a
 **decision-support layer**: it models a title, shows the numbers and a verdict, and hands
-the result over. It does **not** run approvals, send-back, SAP posting or Deal Memo
+the result over. It does **not** run approvals, send-back, ERP posting or Deal Memo
 generation. Everything below is additive; the four-guardrail verdict, the seeded demo
 (15 titles, $116.9M total, 3.48x portfolio multiple, 7 GREENLIGHT / 3 NEGOTIATE HARD /
 5 PASS) and all existing endpoints are unchanged.

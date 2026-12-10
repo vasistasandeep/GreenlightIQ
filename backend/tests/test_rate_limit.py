@@ -60,11 +60,11 @@ async def test_in_process_limit_window_and_retry_after() -> None:
 async def test_redis_keys_and_expiry() -> None:
     fake = _FakeRedis()
     limiter = RateLimiter(limit_per_minute=1, redis_client=fake, clock=_Clock(600.0))
-    await limiter.check("artha")
-    assert list(fake.counts) == ["rl:artha:10"]
-    assert fake.expires["rl:artha:10"] > 60
+    await limiter.check("workflow-system")
+    assert list(fake.counts) == ["rl:workflow-system:10"]
+    assert fake.expires["rl:workflow-system:10"] > 60
     with pytest.raises(RateLimitedError):
-        await limiter.check("artha")
+        await limiter.check("workflow-system")
 
 
 async def test_redis_failure_falls_back_and_warns_once(

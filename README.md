@@ -26,12 +26,12 @@ deeper per-service detail.
 ## Greenlighting decision companion
 
 CineROI also acts as decision support alongside the external greenlighting
-workflow (ARTHA). It adds modeled IRR / Gross Margin / Variance (illustrative,
+workflow. It adds modeled IRR / Gross Margin / Variance (illustrative,
 based on modeled cash flows), a suggested Premiere Categorisation (A+/A/B/C),
 an advisory approval-routing preview (5 Cr / 128 Cr), a Benchmark vs Finalised
 Figures comparison, a Stakeholder Views tab, a Meeting Pack PPTX download, a
 Reports page (`/reports`), an Integration REST interface v1, and Gate Mode. It
-records no approvals and has no SAP integration.
+records no approvals and has no ERP integration.
 
 - Native cost cap: asking price / budget now accepts up to 999,999,999,999.99
   in native currency (migration 0007, constraint-only).

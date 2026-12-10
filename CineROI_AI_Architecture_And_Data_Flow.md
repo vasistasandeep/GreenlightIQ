@@ -625,18 +625,18 @@ ride in `model_versions.guardrail_params` alongside the churn / content-eval blo
 ## 7f. The Greenlighting Decision Companion (advisory layer beside the external workflow)
 
 CineROI is a **decision-support companion**, not the greenlighting workflow itself. The
-organisation's greenlighting workflow runs in an external system (ARTHA), which remains the
-**system of record for approvals**. CineROI sits beside it: ARTHA calls CineROI at its
+organisation's greenlighting workflow runs in an external system, which remains the
+**system of record for approvals**. CineROI sits beside it: the external workflow calls CineROI at its
 evaluation steps, and CineROI returns the benchmark verdict plus supporting figures. There is
-no SAP link, no approval step, and no Deal Memo inside CineROI.
+no ERP link, no approval step, and no Deal Memo inside CineROI.
 
 ```mermaid
 flowchart LR
-    subgraph EXT["External greenlighting workflow (ARTHA) - system of record"]
+    subgraph EXT["External greenlighting workflow - system of record"]
         STEP["Evaluation step
         (cost, title fields, optional finalised figures)"]
         APPR["Approval chain
-        (owned by ARTHA)"]
+        (owned by the external workflow)"]
     end
     subgraph CIQ["CineROI companion"]
         AUTH["Service auth
@@ -666,7 +666,7 @@ flowchart LR
     COMP -. "advisory routing preview only" .-> APPR
 ```
 
-**Integration flow.** ARTHA submits a title under its own external ID with
+**Integration flow.** The external workflow submits a title under its own external ID with
 `POST /api/v1/integration/v1/titles/{external_id}/evaluations` and reads the latest stored
 result back with `GET /api/v1/integration/v1/titles/{external_id}/evaluation` (a read that
 writes nothing). The first submission creates the title; each later submission with a new key
@@ -708,16 +708,16 @@ the native cost cap on `titles` to 999,999,999,999.99 and changes nothing else.
 
 **Advisory routing, no second approval chain.** The routing preview maps the INR-equivalent
 cost to a cost tier and an ordered list of approver **role labels**. It is labelled
-"advisory; ARTHA is the system of record for approvals". It creates no CineROI users or roles,
-and no approve, reject, send-back or submit action exists for any ARTHA step. Stakeholder
+"advisory; the approval system is the system of record for approvals". It creates no CineROI users or roles,
+and no approve, reject, send-back or submit action exists for any external-workflow step. Stakeholder
 views (Programming, FBP, Business Head, Committee, Assurance) are sections of existing pages
 or responses, not workflows.
 
 **Gate mode.** `CINEROI_GATE_MODE` is `BUILT_IN` (default; the built-in dual sign-off gate
 blocks finalisation of large deals) or `ADVISORY` (the gate is reported but does not block, so
-ARTHA's chain is the only gate). The quick-evaluate response reports the mode in effect.
+the external approval chain is the only gate). The quick-evaluate response reports the mode in effect.
 
-**Finalised figures and the side-by-side verdict.** When ARTHA supplies finalised figures,
+**Finalised figures and the side-by-side verdict.** When the external workflow supplies finalised figures,
 CineROI shows the verdict computed on them **next to** the benchmark verdict. The comparison is
 computed on demand, **never persisted**, and never changes `recommendation_status`, the deal
 stage, or the gate. IRR, margin, variance, category and routing are pure additive outputs; the

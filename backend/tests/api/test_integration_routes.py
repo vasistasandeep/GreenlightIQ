@@ -37,7 +37,7 @@ def _credential() -> str:
             "iat": int(iat.timestamp()),
             "exp": int((iat + timedelta(days=30)).timestamp()),
             SERVICE_CLAIM: True,
-            SERVICE_NAME_CLAIM: "artha",
+            SERVICE_NAME_CLAIM: "workflow-system",
         },
         SECRET,
         algorithm="HS256",
@@ -109,7 +109,7 @@ def env(monkeypatch: pytest.MonkeyPatch):
     monkeypatch.setattr(route_module, "submit_evaluation", engine.submit)
     monkeypatch.setattr(route_module, "get_latest_evaluation", engine.latest)
     app = create_app()
-    verifier = SignedServiceCredentialVerifier(secret=SECRET, allowed_callers=["artha"])
+    verifier = SignedServiceCredentialVerifier(secret=SECRET, allowed_callers=["workflow-system"])
     limiter = RateLimiter(limit_per_minute=100)
     app.dependency_overrides[deps.get_service_verifier] = lambda: verifier
     app.dependency_overrides[deps.get_rate_limiter] = lambda: limiter

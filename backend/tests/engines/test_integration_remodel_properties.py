@@ -71,7 +71,7 @@ def test_changed_cost_remodels_and_equals_fresh_first_submission() -> None:
     assert entry["after"]["modeling_inputs_before"]["acquisition_cost_or_budget"] == "5000000"
     assert entry["after"]["modeling_inputs_after"]["acquisition_cost_or_budget"] == "8000000"
     assert entry["actor"] is None
-    assert entry["after"]["actor"]["service_caller"] == "artha"
+    assert entry["after"]["actor"]["service_caller"] == "workflow-system"
 
 
 def test_earlier_version_is_retrievable_after_remodel() -> None:

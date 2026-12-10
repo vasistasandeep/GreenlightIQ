@@ -56,7 +56,7 @@ function bundle(over: Partial<CompanionBundle> = {}): CompanionBundle {
       rate: 83,
       rate_date: "2025-01-01",
       rate_source: "EXCHANGE_RATES",
-      label: "Advisory only; ARTHA is the system of record.",
+      label: "Advisory only; the approval system is the system of record.",
     },
     figure_sources: {},
     section_errors: {},
@@ -155,7 +155,7 @@ describe("StakeholderViews: comparison, Business Head, Committee", () => {
     render(<StakeholderViews titleId="t1" />);
     const cv = await screen.findByTestId("committee-view");
     expect(within(cv).getByText("Tier 2")).toBeInTheDocument();
-    expect(within(cv).getByText(/ARTHA is the system of record/)).toBeInTheDocument();
+    expect(within(cv).getByText(/the approval system is the system of record/)).toBeInTheDocument();
     expect(within(cv).getByRole("button", { name: /Download Meeting Pack/ })).toBeInTheDocument();
     expect(
       screen.queryByRole("button", { name: /approve|reject|send.?back|submit/i }),

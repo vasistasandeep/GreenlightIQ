@@ -949,7 +949,7 @@ export interface CompanionRoutingPreview {
   rate: number | null;
   rate_date: string;
   rate_source: "EXCHANGE_RATES" | "FIXED_OVERRIDE";
-  /** Advisory label: ARTHA is the system of record for approvals. */
+  /** Advisory label: the approval system is the system of record for approvals. */
   label: string;
 }
 

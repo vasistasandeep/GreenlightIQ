@@ -80,8 +80,8 @@ comparison.
 
 ## Greenlighting decision companion
 
-CineROI complements the external greenlighting workflow (ARTHA) as decision
-support only. It records no approvals and has no SAP integration.
+CineROI complements the external greenlighting workflow as decision
+support only. It records no approvals and has no ERP integration.
 
 - **Modeled financials** - IRR, Gross Margin, and Variance, labelled
   "illustrative, based on modeled cash flows".

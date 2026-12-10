@@ -36,7 +36,7 @@ NOW = datetime(2025, 1, 1, tzinfo=timezone.utc)
 
 
 def _token(
-    name: str = "artha",
+    name: str = "workflow-system",
     *,
     exp: timedelta | None = timedelta(days=30),
     iat: datetime = NOW,
@@ -54,14 +54,14 @@ def _token(
 
 
 def _verifier(**kw) -> SignedServiceCredentialVerifier:
-    kw.setdefault("allowed_callers", ["artha"])
+    kw.setdefault("allowed_callers", ["workflow-system"])
     kw.setdefault("clock", lambda: NOW + timedelta(days=1))
     return SignedServiceCredentialVerifier(secret=SECRET, **kw)
 
 
 def test_valid_credential_returns_caller() -> None:
     caller = _verifier().verify(_token())
-    assert caller.name == "artha"
+    assert caller.name == "workflow-system"
     assert caller.expires_at == NOW + timedelta(days=30)
 
 
@@ -88,7 +88,7 @@ def test_rejects_credential_without_iat() -> None:
     token = jwt.encode(
         {
             SERVICE_CLAIM: True,
-            SERVICE_NAME_CLAIM: "artha",
+            SERVICE_NAME_CLAIM: "workflow-system",
             "exp": int((NOW + timedelta(days=5)).timestamp()),
         },
         SECRET,
@@ -122,7 +122,7 @@ def test_allow_list_and_revocation() -> None:
         _verifier(allowed_callers=["other"]).verify(_token())
     assert not err.value.revoked_or_expired
     with pytest.raises(AuthError) as err:
-        _verifier(revoked_callers=["artha"]).verify(_token())
+        _verifier(revoked_callers=["workflow-system"]).verify(_token())
     assert err.value.revoked_or_expired
 
 
@@ -188,17 +188,17 @@ def _load_mint():
 @pytest.fixture
 def mint_env(monkeypatch: pytest.MonkeyPatch):
     monkeypatch.setenv("CINEROI_SERVICE_CREDENTIAL_SECRET", SECRET)
-    monkeypatch.setenv("CINEROI_INTEGRATION_ALLOWED_CALLERS", '["artha"]')
+    monkeypatch.setenv("CINEROI_INTEGRATION_ALLOWED_CALLERS", '["workflow-system"]')
     get_settings.cache_clear()
     yield
     get_settings.cache_clear()
 
 
 def test_mint_output_is_accepted_by_verifier(mint_env, capsys) -> None:
-    assert _load_mint().main(["--caller", "artha", "--days", "7"]) == 0
+    assert _load_mint().main(["--caller", "workflow-system", "--days", "7"]) == 0
     out = capsys.readouterr().out.strip()
     caller = build_service_verifier().verify(out)
-    assert caller.name == "artha"
+    assert caller.name == "workflow-system"
     assert caller.expires_at - caller.issued_at == timedelta(days=7)
 
 
@@ -206,10 +206,10 @@ def test_mint_rejects_excess_lifetime_and_missing_secret(
     mint_env, monkeypatch: pytest.MonkeyPatch, capsys
 ) -> None:
     mint = _load_mint()
-    assert mint.main(["--caller", "artha", "--days", "91"]) == 1
+    assert mint.main(["--caller", "workflow-system", "--days", "91"]) == 1
     monkeypatch.delenv("CINEROI_SERVICE_CREDENTIAL_SECRET")
     get_settings.cache_clear()
-    assert mint.main(["--caller", "artha"]) == 1
+    assert mint.main(["--caller", "workflow-system"]) == 1
     assert capsys.readouterr().out == ""
 
 
@@ -286,7 +286,7 @@ def test_service_route_accepts_only_service_credential() -> None:
     )
     assert mixed.status_code == 401
     ok = client.get("/svc", headers={"X-Service-Credential": _fresh_credential()})
-    assert ok.status_code == 200 and ok.json() == {"caller": "artha"}
+    assert ok.status_code == 200 and ok.json() == {"caller": "workflow-system"}
 
 
 def test_service_route_error_mapping_and_rate_limit() -> None:

@@ -2,7 +2,7 @@
 
 Usage (from ``backend/``, with ``CINEROI_SERVICE_CREDENTIAL_SECRET`` set)::
 
-    python scripts/mint_service_credential.py --caller artha --days 30
+    python scripts/mint_service_credential.py --caller workflow-system --days 30
 
 The credential is printed to stdout (and nothing else), so it can be captured
 by a secret store. It is sent by the caller as the ``X-Service-Credential``

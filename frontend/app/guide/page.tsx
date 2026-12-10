@@ -1343,7 +1343,7 @@ function FeaturesTab() {
         ]}
       />
 
-      <SectionHead note="Extra, role-shaped views beside the verdict. CineROI complements your external greenlighting workflow: routing is advisory only, and CineROI performs no approvals and no SAP integration.">
+      <SectionHead note="Extra, role-shaped views beside the verdict. CineROI complements your external greenlighting workflow: routing is advisory only, and CineROI performs no approvals and no ERP integration.">
         Decision Companion: Stakeholder Views
       </SectionHead>
       <HowTo
@@ -1380,7 +1380,7 @@ function FeaturesTab() {
           <>Read the tier, the INR amount compared against the tier bounds, and the exchange rate and date used. The illustrative tiers are around INR 5 Cr and INR 128 Cr.</>,
           <>Use it to see who is expected to decide. Nothing is approved, recorded or blocked by this preview.</>,
         ]}
-        tip={<>The tier bounds are illustrative, pending business confirmation. Approvals happen in your external workflow; CineROI has no approval step and no SAP integration.</>}
+        tip={<>The tier bounds are illustrative, pending business confirmation. Approvals happen in your external workflow; CineROI has no approval step and no ERP integration.</>}
       />
       <HowTo
         title="Compare the Benchmark Verdict with the Finalised-Figures Verdict"

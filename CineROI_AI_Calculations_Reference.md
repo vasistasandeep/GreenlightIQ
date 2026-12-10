@@ -895,7 +895,7 @@ is a routing config error (section error `ROUTING_CONFIG_INVALID`). 1 Cr = 10,00
 | `128_CR_AND_ABOVE` | 128 Cr and above | the previous four steps, then SPE (DECIDE) |
 
 Step kinds are `RECOMMEND`, `AGREE`, `DECIDE`, `RECORD`. Role labels are data, not user
-roles. The result is labelled "advisory; ARTHA is the system of record for approvals" and
+roles. The result is labelled "advisory; the approval system is the system of record for approvals" and
 nothing is approved, rejected or submitted.
 
 **Shorthand amounts (`amount_shorthand.py`).** Amount fields accept `Decimal`-exact

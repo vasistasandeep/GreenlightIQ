@@ -926,26 +926,6 @@
     ],
     "11. Final checkpoint — full backend and frontend suites with the demo-invariance guard": [
       {
-        "executionId": "64dd9bde-e515-4efa-b485-315fe371ca62",
-        "chatSessionId": "sess_f1930fdd-515b-4d1b-b4da-d152f6c6de9f",
-        "timestamp": 1796804784011
-      },
-      {
-        "executionId": "64dd9bde-e515-4efa-b485-315fe371ca62",
-        "chatSessionId": "sess_f1930fdd-515b-4d1b-b4da-d152f6c6de9f",
-        "timestamp": 1796804784571
-      },
-      {
-        "executionId": "2643b722-32d0-4fbf-832d-b915f5029381",
-        "chatSessionId": "sess_952eca58-380a-4431-bd67-f5e9572cdcb7",
-        "timestamp": 1796804799215
-      },
-      {
-        "executionId": "2643b722-32d0-4fbf-832d-b915f5029381",
-        "chatSessionId": "sess_952eca58-380a-4431-bd67-f5e9572cdcb7",
-        "timestamp": 1796804936225
-      },
-      {
         "executionId": "2643b722-32d0-4fbf-832d-b915f5029381",
         "chatSessionId": "sess_952eca58-380a-4431-bd67-f5e9572cdcb7",
         "timestamp": 1796805665635
@@ -974,6 +954,26 @@
         "executionId": "9ca8dc54-5281-4c9d-b246-55970a810524",
         "chatSessionId": "sess_952eca58-380a-4431-bd67-f5e9572cdcb7",
         "timestamp": 1796810737259
+      },
+      {
+        "executionId": "9ca8dc54-5281-4c9d-b246-55970a810524",
+        "chatSessionId": "sess_952eca58-380a-4431-bd67-f5e9572cdcb7",
+        "timestamp": 1796812210750
+      },
+      {
+        "executionId": "65e6ad6e-6e70-45a9-bf99-597861faa9c1",
+        "chatSessionId": "sess_952eca58-380a-4431-bd67-f5e9572cdcb7",
+        "timestamp": 1796818273430
+      },
+      {
+        "executionId": "65e6ad6e-6e70-45a9-bf99-597861faa9c1",
+        "chatSessionId": "sess_952eca58-380a-4431-bd67-f5e9572cdcb7",
+        "timestamp": 1796819896689
+      },
+      {
+        "executionId": "6970a750-5d52-48e8-9395-c4e3ed1547a9",
+        "chatSessionId": "sess_952eca58-380a-4431-bd67-f5e9572cdcb7",
+        "timestamp": 1796882058146
       }
     ],
     "1. Wave 1 — Pure domain core": [

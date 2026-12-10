@@ -57,7 +57,7 @@ function bundle(): CompanionBundle {
       rate: 83,
       rate_date: "2025-01-01",
       rate_source: "EXCHANGE_RATES",
-      label: "Advisory only; ARTHA is the system of record.",
+      label: "Advisory only; the approval system is the system of record.",
     },
     figure_sources: {},
     section_errors: {},
@@ -80,7 +80,7 @@ describe("StakeholderViews", () => {
     expect(screen.getAllByText("Illustrative IRR").length).toBeGreaterThan(0);
     expect(screen.getAllByText("REVENUE_ZERO").length).toBeGreaterThan(0);
     expect(screen.getAllByText("NO_CASH_FLOWS").length).toBeGreaterThan(0);
-    expect(screen.queryByRole("button", { name: /approve|reject|send back|artha/i })).toBeNull();
+    expect(screen.queryByRole("button", { name: /approve|reject|send back|workflow-system/i })).toBeNull();
     // DATA_ANALYST cannot record finalised figures.
     await waitFor(() => expect(screen.getByText(/cannot record finalised figures/i)).toBeInTheDocument());
     expect(screen.queryByRole("form", { name: /finalised figures/i })).toBeNull();
