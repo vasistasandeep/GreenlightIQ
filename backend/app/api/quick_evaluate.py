@@ -30,7 +30,7 @@ from __future__ import annotations
 import io
 import uuid
 from datetime import date
-from decimal import Decimal, InvalidOperation
+from decimal import ROUND_HALF_UP, Decimal, InvalidOperation
 from typing import Any, Literal
 
 from fastapi import APIRouter, Depends, Request
@@ -384,7 +384,23 @@ def _metadata_profile(body: QuickEvaluateRequest) -> MetadataProfileOut:
     )
 
 
-def _estimate_viewing_hours(body: QuickEvaluateRequest) -> Decimal:
+async def usd_rate_for(rates: Any, currency: str) -> Decimal | None:
+    """USD rate for ``currency``: today's dated rate, else the latest (as guardrails).
+
+    Returns ``None`` for USD (no conversion) or when no rate exists; in the
+    latter case the guardrails engine still rejects with EXCHANGE_RATE_UNAVAILABLE.
+    """
+    if currency == "USD":
+        return None
+    row = await rates.get_rate(currency, "USD", date.today())
+    if row is None:
+        row = await rates.get_latest_rate(currency, "USD")
+    return Decimal(row.rate) if row is not None else None
+
+
+def _estimate_viewing_hours(
+    body: QuickEvaluateRequest, usd_rate: Decimal | None = None
+) -> Decimal:
     """Estimate projected viewing hours when the user leaves the field blank.
 
     The spec allows the engine to estimate viewing hours. We size them so the
@@ -394,6 +410,9 @@ def _estimate_viewing_hours(body: QuickEvaluateRequest) -> Decimal:
     CPVH guardrail instead of failing it for want of an input.
     """
     cost = body.acquisition_cost_or_budget
+    if usd_rate is not None:
+        # The target CPVH is USD-scale, so size against the USD-normalised cost.
+        cost = (cost * usd_rate).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
     ceiling = Decimal("0.05") if body.asset_type == "LICENSED_LIBRARY" else Decimal("0.18")
     pedigree = body.talent_pedigree_score if body.talent_pedigree_score is not None else Decimal("5")
     # Headroom 0.70 (weak) .. 0.95 (strong) of the ceiling as the target CPVH.
@@ -426,7 +445,11 @@ async def quick_evaluate(
         ]
         viewing_hours = body.projected_viewing_hours / _divisor
     else:
-        viewing_hours = _estimate_viewing_hours(body)
+        from app.repositories.exchange_rates import ExchangeRateRepository
+
+        viewing_hours = _estimate_viewing_hours(
+            body, await usd_rate_for(ExchangeRateRepository(session), body.native_currency)
+        )
 
     title = Title(
         title_name=body.title_name,

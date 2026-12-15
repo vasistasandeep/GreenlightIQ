@@ -221,10 +221,10 @@ is covered by property-based tests.
 
 | Parameter | Value |
 |---|---|
-| intercept (base platform rate) | 0.15 |
+| intercept (base platform rate) | 0.03 |
 | asset offset - ORIGINAL_SERIES | 0.35 |
 | asset offset - CO_PRODUCTION | 0.45 |
-| asset offset - ORIGINAL_FILM | 0.20 |
+| asset offset - ORIGINAL_FILM | 0.15 |
 | asset offset - LICENSED_LIBRARY | 0.00 |
 | pedigree_weight (per point) | 0.09 |
 | scale_weight (per point) | 0.03 |
@@ -414,7 +414,11 @@ missing input):
 - `ceiling = 0.05 if LICENSED_LIBRARY else 0.18`
 - `pedigree = talent_pedigree_score (default 5)`
 - `target_cpvh = ceiling x (0.70 + (pedigree / 10) x 0.25)`  (i.e. 70%-95% of the ceiling)
-- `estimated_hours = round(cost / target_cpvh)` to a whole number
+- `estimated_hours = round(cost_usd / target_cpvh)` to a whole number, where `cost_usd` is the
+  **USD-normalised** cost (native cost x the same dated-else-latest exchange rate the
+  guardrails use; USD titles use the cost as entered). The target CPVH is USD-scale, so a
+  native-currency cost (e.g. INR) must not be divided by it directly. If no rate exists the
+  request is rejected with `EXCHANGE_RATE_UNAVAILABLE` (422), as for any non-USD valuation.
 - **Worked example:** $10,000,000 premium original, pedigree 8:
   `target_cpvh = 0.18 x (0.70 + 0.8 x 0.25) = 0.162`; `hours = 10,000,000 / 0.162 = 61,728,395`;
   the resulting CPVH is approx $0.162, just under $0.18.

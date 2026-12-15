@@ -427,7 +427,11 @@ async def _create(
     now: datetime,
 ) -> tuple[IntegrationResponse, dict[str, Any]]:
     """Map/create the title, append a version, evaluate, bundle and audit."""
-    from app.api.quick_evaluate import QuickEvaluateRequest, _estimate_viewing_hours
+    from app.api.quick_evaluate import (
+        QuickEvaluateRequest,
+        _estimate_viewing_hours,
+        usd_rate_for,
+    )
 
     settings = get_settings()
     # An expired record for this key re-opens it; remove it so the unique
@@ -468,6 +472,7 @@ async def _create(
     if modeled_supplied:
         snapshot = await _derive_modeled(collab, quick)
         if title_created:
+            usd_rate = await usd_rate_for(collab.rates, quick.native_currency)
             title = Title(
                 title_name=quick.title_name,
                 asset_type=quick.asset_type,
@@ -475,7 +480,9 @@ async def _create(
                 native_currency=quick.native_currency,
                 target_territories=quick.target_territories or [],
                 genre_tag=quick.genre_tag,
-                projected_viewing_hours=_viewing_hours(quick, _estimate_viewing_hours),
+                projected_viewing_hours=_viewing_hours(
+                    quick, lambda q: _estimate_viewing_hours(q, usd_rate)
+                ),
                 is_historical=False,
             )
             await collab.titles.create(title)

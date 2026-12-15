@@ -386,3 +386,39 @@ def test_blank_key_and_external_id_mismatch_are_rejected() -> None:
 def test_links_null_without_public_base_url() -> None:
     assert eng.build_links(uuid.uuid4(), None).meeting_pack is None
     assert eng.build_links(uuid.uuid4(), " ").greenlight_memo is None
+
+
+class _FakeRates:
+    """Dated INR/EUR rates; USD never reaches the lookup."""
+
+    _RATES = {"INR": Decimal("0.012"), "EUR": Decimal("1.08")}
+
+    async def get_rate(self, frm, to, on):
+        rate = self._RATES.get(frm)
+        return SimpleNamespace(rate=rate, rate_date=on) if rate else None
+
+    async def get_latest_rate(self, frm, to):
+        return None
+
+
+def _created_hours(currency: str, cost: str) -> Decimal:
+    rig = Rig()
+    rig.collab.rates = _FakeRates()
+    rig.submit(
+        "k1",
+        _payload(
+            cost=cost,
+            currency=currency,
+            asset_type="ORIGINAL_FILM",
+        ),
+    )
+    return rig.titles.created[0].projected_viewing_hours
+
+
+def test_blank_viewing_hours_estimate_uses_usd_normalised_cost() -> None:
+    usd = _created_hours("USD", "10000000")
+    inr = _created_hours("INR", "833333333")
+    eur = _created_hours("EUR", "9259259.26")
+    assert abs(inr - usd) <= 1
+    assert abs(eur - usd) <= 1
+    assert abs(Decimal("10000000") / inr - Decimal("0.1485")) < Decimal("0.0001")

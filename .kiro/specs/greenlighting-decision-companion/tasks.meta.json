@@ -926,36 +926,6 @@
     ],
     "11. Final checkpoint — full backend and frontend suites with the demo-invariance guard": [
       {
-        "executionId": "2643b722-32d0-4fbf-832d-b915f5029381",
-        "chatSessionId": "sess_952eca58-380a-4431-bd67-f5e9572cdcb7",
-        "timestamp": 1796805665635
-      },
-      {
-        "executionId": "8c99d3c0-e09c-4932-b6cd-5ab005922554",
-        "chatSessionId": "sess_952eca58-380a-4431-bd67-f5e9572cdcb7",
-        "timestamp": 1796805733411
-      },
-      {
-        "executionId": "8c99d3c0-e09c-4932-b6cd-5ab005922554",
-        "chatSessionId": "sess_952eca58-380a-4431-bd67-f5e9572cdcb7",
-        "timestamp": 1796808737895
-      },
-      {
-        "executionId": "f6479b8f-13f1-4138-83a6-351de6c7ae45",
-        "chatSessionId": "sess_952eca58-380a-4431-bd67-f5e9572cdcb7",
-        "timestamp": 1796809750819
-      },
-      {
-        "executionId": "f6479b8f-13f1-4138-83a6-351de6c7ae45",
-        "chatSessionId": "sess_952eca58-380a-4431-bd67-f5e9572cdcb7",
-        "timestamp": 1796810128700
-      },
-      {
-        "executionId": "9ca8dc54-5281-4c9d-b246-55970a810524",
-        "chatSessionId": "sess_952eca58-380a-4431-bd67-f5e9572cdcb7",
-        "timestamp": 1796810737259
-      },
-      {
         "executionId": "9ca8dc54-5281-4c9d-b246-55970a810524",
         "chatSessionId": "sess_952eca58-380a-4431-bd67-f5e9572cdcb7",
         "timestamp": 1796812210750
@@ -974,6 +944,36 @@
         "executionId": "6970a750-5d52-48e8-9395-c4e3ed1547a9",
         "chatSessionId": "sess_952eca58-380a-4431-bd67-f5e9572cdcb7",
         "timestamp": 1796882058146
+      },
+      {
+        "executionId": "6970a750-5d52-48e8-9395-c4e3ed1547a9",
+        "chatSessionId": "sess_952eca58-380a-4431-bd67-f5e9572cdcb7",
+        "timestamp": 1796882262435
+      },
+      {
+        "executionId": "ba7f0469-3402-4410-bfde-384746b132f8",
+        "chatSessionId": "sess_952eca58-380a-4431-bd67-f5e9572cdcb7",
+        "timestamp": 1797315834996
+      },
+      {
+        "executionId": "ba7f0469-3402-4410-bfde-384746b132f8",
+        "chatSessionId": "sess_952eca58-380a-4431-bd67-f5e9572cdcb7",
+        "timestamp": 1797316148550
+      },
+      {
+        "executionId": "4d403e09-f60c-40df-8a67-cef6eaa201dc",
+        "chatSessionId": "sess_952eca58-380a-4431-bd67-f5e9572cdcb7",
+        "timestamp": 1797316278084
+      },
+      {
+        "executionId": "4d403e09-f60c-40df-8a67-cef6eaa201dc",
+        "chatSessionId": "sess_952eca58-380a-4431-bd67-f5e9572cdcb7",
+        "timestamp": 1797317966621
+      },
+      {
+        "executionId": "744336e4-ee06-4298-a6cf-4b6e5f8935a8",
+        "chatSessionId": "sess_952eca58-380a-4431-bd67-f5e9572cdcb7",
+        "timestamp": 1797319662929
       }
     ],
     "1. Wave 1 — Pure domain core": [
