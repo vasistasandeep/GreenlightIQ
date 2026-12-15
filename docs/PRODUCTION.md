@@ -142,6 +142,9 @@ and startup validation reports it. Fix by writing a valid block with the script.
    with an error naming the first missing section (or bad layout) if it is
    invalid. Fix the template and restart; to roll back, unset the variable.
 
+## Reference exchange rates
+
+The demo engine uses the seeded 2024-01-02 rates (INR 0.012, EUR 1.09, GBP 1.27 USD per 1 native unit). For reference, mid-market rates on 2026-12-15 (open.er-api.com) were INR 0.010837, EUR 1.075387, GBP 1.285964. They are illustrative and not loaded. To use real rates, insert a dated row into `exchange_rates` (see Section 2 of `CineROI_AI_Calculations_Reference.md`); a newer row changes valuations of all non-USD titles.
 ## 4. Pre-launch checklist
 
 - [ ] `.env.prod` complete; `generate-secrets.sh` run; no dev defaults left

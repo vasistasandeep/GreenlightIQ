@@ -110,6 +110,27 @@ Before any guardrail runs, the native cost is converted to USD.
 - **Seeded demo rates (as of 2024-01-02):** USD->USD 1.00, INR->USD 0.012, EUR->USD 1.09,
   GBP->USD 1.27.
 
+### Reference exchange rates (illustrative, not used by the engine)
+
+Mid-market rates fetched on 2026-12-15 from open.er-api.com (`https://open.er-api.com/v6/latest/USD`, provider data last updated 2026-12-15 00:02 UTC). Values are USD per 1 unit of native currency (1 / quoted rate), rounded to 6 decimals.
+
+| Currency | Quoted per 1 USD | USD per 1 native unit |
+|----------|------------------|-----------------------|
+| INR | 92.272991 | 0.010837 |
+| EUR | 0.929898 | 1.075387 |
+| GBP | 0.777627 | 1.285964 |
+| USD | 1 | 1.000000 |
+
+These are for reference only. The demo engine uses the seeded 2024-01-02 rates (INR 0.012, EUR 1.09, GBP 1.27), so demo figures such as the $116,864,000 pipeline are unchanged. Using today's rates would lower INR and EUR costs (for example Monsoon Lanes INR 18,000,000 would be about $195,066 instead of $216,000, and Vintage Reruns Vol. 7 EUR 1,200,000 about $1,290,464 instead of $1,308,000).
+
+**Loading new rates for real use.** Rates live in `exchange_rates` (`exchange_rate_id`, `from_currency`, `to_currency`, `rate`, `rate_date`; unique on from, to, date). The engine uses the row for the required date, else the latest available row. Adding a newer dated row therefore changes the valuation of every non-USD title that is recomputed or quick-evaluated afterwards.
+
+```sql
+INSERT INTO exchange_rates (exchange_rate_id, from_currency, to_currency, rate, rate_date)
+VALUES (gen_random_uuid(), 'INR', 'USD', 0.01083700, DATE '2026-12-15')
+ON CONFLICT (from_currency, to_currency, rate_date) DO UPDATE SET rate = EXCLUDED.rate;
+```
+
 ---
 
 ## 3. Territory Weighting (applied to CPM and LTV)
