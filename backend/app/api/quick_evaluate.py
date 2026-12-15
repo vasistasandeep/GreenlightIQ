@@ -239,15 +239,27 @@ class QuickEvaluateResponse(BaseModel):
     metadata_profile: MetadataProfileOut
 
 
-def _modeled_inputs(body: QuickEvaluateRequest, rate_date: str | None = None) -> dict[str, Any]:
+def _modeled_inputs(
+    body: QuickEvaluateRequest,
+    rate_date: str | None = None,
+    usd_rate: Decimal | None = None,
+) -> dict[str, Any]:
     """Derive demo-reasonable modeled financial drivers from the typed fields.
 
     The form captures business facts (cost, pedigree, exclusivity); the
     LTV / churn / payback math needs modeled drivers. These are derived so the
     instant scorecard is meaningful without a full financial-modeling pipeline;
     the SnapshotValuationInputProvider reads them back at evaluation time.
+
+    The guardrails engine converts only the acquisition cost to USD; it uses
+    ``ltv``, ``monthly_margin`` and milestone amounts as already-USD figures. The
+    drivers are therefore derived from the USD-normalised cost (``usd_rate`` is
+    the native->USD rate, ``None`` for USD), so a non-USD title is valued like
+    the same-USD-value title.
     """
     cost = body.acquisition_cost_or_budget
+    if usd_rate is not None:
+        cost = (cost * usd_rate).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
     pedigree = body.talent_pedigree_score if body.talent_pedigree_score is not None else Decimal("5")
     quality = pedigree / Decimal("10")  # 0.0 .. 1.0
 
@@ -467,6 +479,7 @@ async def quick_evaluate(
     # otherwise fall back to the most recent available rate so a valuation can
     # always be produced for the supported demo currencies.
     rate_date_iso: str | None = None
+    usd_rate: Decimal | None = None
     if body.native_currency != "USD":
         from app.repositories.exchange_rates import ExchangeRateRepository
 
@@ -477,11 +490,12 @@ async def quick_evaluate(
             row = await rates.get_latest_rate(body.native_currency, "USD")
         if row is not None:
             rate_date_iso = row.rate_date.isoformat()
+            usd_rate = Decimal(row.rate)
 
     version = TitleVersion(
         title_id=title.title_id,
         version_number=1,
-        source_snapshot=_modeled_inputs(body, rate_date_iso),
+        source_snapshot=_modeled_inputs(body, rate_date_iso, usd_rate),
         is_active=True,
     )
     await versions.create(version)

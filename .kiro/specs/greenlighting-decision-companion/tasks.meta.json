@@ -926,16 +926,6 @@
     ],
     "11. Final checkpoint — full backend and frontend suites with the demo-invariance guard": [
       {
-        "executionId": "9ca8dc54-5281-4c9d-b246-55970a810524",
-        "chatSessionId": "sess_952eca58-380a-4431-bd67-f5e9572cdcb7",
-        "timestamp": 1796812210750
-      },
-      {
-        "executionId": "65e6ad6e-6e70-45a9-bf99-597861faa9c1",
-        "chatSessionId": "sess_952eca58-380a-4431-bd67-f5e9572cdcb7",
-        "timestamp": 1796818273430
-      },
-      {
         "executionId": "65e6ad6e-6e70-45a9-bf99-597861faa9c1",
         "chatSessionId": "sess_952eca58-380a-4431-bd67-f5e9572cdcb7",
         "timestamp": 1796819896689
@@ -974,6 +964,16 @@
         "executionId": "744336e4-ee06-4298-a6cf-4b6e5f8935a8",
         "chatSessionId": "sess_952eca58-380a-4431-bd67-f5e9572cdcb7",
         "timestamp": 1797319662929
+      },
+      {
+        "executionId": "744336e4-ee06-4298-a6cf-4b6e5f8935a8",
+        "chatSessionId": "sess_952eca58-380a-4431-bd67-f5e9572cdcb7",
+        "timestamp": 1797323144972
+      },
+      {
+        "executionId": "a49ba047-48c3-4384-82fe-7f89e9d8e753",
+        "chatSessionId": "sess_952eca58-380a-4431-bd67-f5e9572cdcb7",
+        "timestamp": 1797329462333
       }
     ],
     "1. Wave 1 — Pure domain core": [

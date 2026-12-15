@@ -440,6 +440,15 @@ Layer-A drivers so the instant scorecard is meaningful. These derivations are de
 conveniences (a real financial-modeling pipeline would replace them); the Layer-B formulas
 above then consume them unchanged.
 
+In this section `cost` is the **USD-normalised** cost (native cost x the same dated-else-latest
+exchange rate the guardrails use, rounded HALF_UP to 2 dp; a USD title uses the cost as
+entered). The guardrails engine converts only the acquisition cost; it reads `ltv`,
+`ad_impressions`, `monthly_margin` and milestone amounts as already-USD figures, so deriving
+them from a native-currency cost (e.g. INR) would inflate the LTV-to-Cost multiple and skew
+payback. A non-USD title therefore values the same as the equivalent-USD title. If no rate
+exists the request is rejected with `EXCHANGE_RATE_UNAVAILABLE`. The same derivation serves
+the integration route.
+
 - `quality = talent_pedigree_score / 10` (default pedigree 5 -> 0.5)
 - `target_multiple = 2.6 + quality x 2.2`  (ranges 2.6 .. 4.8; higher pedigree -> higher)
 - `numerator = target_multiple x cost`; split ~85% subscription, ~15% advertising:
@@ -452,7 +461,7 @@ above then consume them unchanged.
   model is derived with the same shared helper that feeds the metadata radar, so the explained
   model input equals the production scale shown on the radar.
 - `target_payback = round(11 - quality x 4)` months (ranges 7 .. 11; higher pedigree -> sooner)
-- `monthly_margin = round(cost / target_payback, 2)`; a single milestone of the full cost at
+- `monthly_margin = round(cost / target_payback, 2)` (USD); a single milestone of the full cost (USD) at
   month 1, so cumulative contribution dips to -cost then climbs by `monthly_margin`/month and
   crosses zero at `target_payback`.
 

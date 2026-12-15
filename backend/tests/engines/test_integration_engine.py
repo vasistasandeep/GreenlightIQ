@@ -415,6 +415,40 @@ def _created_hours(currency: str, cost: str) -> Decimal:
     return rig.titles.created[0].projected_viewing_hours
 
 
+def _created_snapshot(currency: str, cost: str) -> dict[str, Any]:
+    rig = Rig()
+    rig.collab.rates = _FakeRates()
+    rig.submit("k1", _payload(cost=cost, currency=currency, asset_type="ORIGINAL_FILM"))
+    return dict(rig.versions.rows[0].source_snapshot)
+
+
+def test_modeled_drivers_use_usd_normalised_cost() -> None:
+    from app.domain.ltv import compute_ltv_to_cost
+    from app.domain.windowing import compute_payback_horizon
+
+    def figures(currency: str, cost: str) -> tuple[Decimal, int, Decimal]:
+        s = _created_snapshot(currency, cost)
+        multiple = compute_ltv_to_cost(
+            s["churn_reduction_value"],
+            s["ltv"],
+            s["watch_time_elasticity"],
+            s["cpm"],
+            s["ad_impressions"],
+            Decimal("10000000"),
+        )
+        payback = compute_payback_horizon(s["milestone_schedule"], Decimal(s["monthly_margin"]))
+        return multiple, payback, Decimal(s["milestone_schedule"][0]["amount"])
+
+    usd = figures("USD", "10000000")
+    inr = figures("INR", "833333333")
+    eur = figures("EUR", "9259259.26")
+    for other in (inr, eur):
+        assert abs(other[0] - usd[0]) < Decimal("0.001")
+        assert other[1] == usd[1]
+        assert abs(other[2] - usd[2]) <= Decimal("1")  # milestone is USD, not native
+    assert round(usd[0], 2) == Decimal("3.70")
+
+
 def test_blank_viewing_hours_estimate_uses_usd_normalised_cost() -> None:
     usd = _created_hours("USD", "10000000")
     inr = _created_hours("INR", "833333333")

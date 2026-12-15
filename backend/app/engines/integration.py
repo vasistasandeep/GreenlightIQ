@@ -410,10 +410,11 @@ async def _derive_modeled(collab: IntegrationCollaborators, quick: Any) -> dict[
     Used by the first submission and by the ``REMODELED`` path, so a re-model
     equals a fresh submission of the same payload (R24.2).
     """
-    from app.api.quick_evaluate import _modeled_inputs
+    from app.api.quick_evaluate import _modeled_inputs, usd_rate_for
 
     rate_date = await _rate_date_iso(collab.rates, quick.native_currency)
-    return _modeled_inputs(quick, rate_date)
+    usd_rate = await usd_rate_for(collab.rates, quick.native_currency)
+    return _modeled_inputs(quick, rate_date, usd_rate)
 
 
 async def _create(
