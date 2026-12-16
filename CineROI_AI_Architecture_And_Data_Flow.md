@@ -409,7 +409,7 @@ a dead-letter path; terminal states fire webhooks.
 | **metadata_vectors** | The title's profile: 1536-dim Narrative DNA, affective tone, pedigree, production scale. |
 | **financial_projections** | The saved scorecard: the four computed values, the verdict, the explanation JSON (incl. the churn breakdown), and the model-version stamp. |
 | **model_versions** | The immutable coefficients + thresholds (incl. the churn model params); calibration forks new ones. |
-| **exchange_rates** | Dated FX rates used to normalize every cost to USD. |
+| **exchange_rates** | Dated FX rates used to normalize every cost to USD. The seeded demo rates are as of 2026-12-16 (source: open.er-api.com). |
 | **market_telemetry_cache** | Social sentiment / chart velocity / licensing inflation by genre + territory. |
 | **license_terms** | Duration, exclusivity, windowing, holdbacks, milestone schedule (encrypted at rest). |
 | **approval_workflows / approval_actions** | The dual-sign-off gate and who approved what. |

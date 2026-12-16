@@ -1,4 +1,4 @@
-﻿# CineROI AI - Complete Knowledge Base
+# CineROI AI - Complete Knowledge Base
 
 > A single, self-contained reference to the entire CineROI AI platform: what it is, the
 > business problem it solves, exactly how it decides, every feature and screen, the API
@@ -260,9 +260,9 @@ all agree for every one (the seed is self-consistent).
 
 ### 4.3 Vintage Reruns Vol. 7 - PASS
 
-- Licensed Library, **EUR 1,200,000** -> normalized **$1,308,000** (EUR 1.2M x 1.09),
+- Licensed Library, **EUR 1,200,000** -> normalized **$1,290,686.40** (EUR 1.2M x 1.075572),
   projected **60,000,000** hours.
-- CPVH: `1,308,000 / 60,000,000 = $0.0218` <= $0.05 (library ceiling) -> PASS.
+- CPVH: `1,290,686.40 / 60,000,000 = $0.0215` <= $0.05 (library ceiling) -> PASS.
 - Return: **4.1x** >= 3.2x -> PASS.
 - Churn: **0.81%** < 1.5% -> BREACH (non-correctable - no price fixes a title that does not
   retain subscribers).
@@ -272,8 +272,8 @@ all agree for every one (the seed is self-consistent).
 
 ### 4.4 Monsoon Lanes - GREENLIGHT
 
-- Co-Production, **INR 18,000,000** -> normalized ~**$216,000**, projected 140,000,000 hours.
-- CPVH ~$0.0015, Return 3.35x, Churn 1.79%, Payback 12 months - all pass -> GREENLIGHT.
+- Co-Production, **INR 18,000,000** -> normalized **$195,480** (INR 18M x 0.010860), projected 140,000,000 hours.
+- CPVH ~$0.0014, Return 3.35x, Churn 1.79%, Payback 12 months - all pass -> GREENLIGHT.
 
 ### 4.5 Echoes of 2019 - GREENLIGHT (historical, used for backtesting)
 
@@ -487,8 +487,8 @@ temporary ngrok tunnel, so it only works while a demo is running; set it to a de
 or leave it empty to show a "portal opens during a live demo" note). Inside the portal
 (`?app=1`) it opens the app's own dashboard instead.
 
-**Figures quoted in the decks** are those of a freshly seeded demo: 15 titles, $116.9M active
-pipeline, 3.48x average LTV-to-Cost, 7 GREENLIGHT / 3 NEGOTIATE HARD / 5 PASS; The Ledger at
+**Figures quoted in the decks** are those of a freshly seeded demo: 15 titles, $113.6M active
+pipeline (exchange rates as of 2026-12-16), 3.48x average LTV-to-Cost, 7 GREENLIGHT / 3 NEGOTIATE HARD / 5 PASS; The Ledger at
 $9.5M asking (CPVH 0.2375, LTV-to-Cost 2.90x, churn 1.60%, payback 15 months) with a $7.2M
 target ceiling (24.2% implied discount); and the viewing-hours model fit (WAPE 0.99 to 0.39,
 MAPE 99% to 33%, false-greenlight rate 0 to 0), from `database/kpi_dataset/fit_report.md`.
@@ -1015,7 +1015,7 @@ Requirement groups:
 - **Asset Type:** ORIGINAL_SERIES, ORIGINAL_FILM, LICENSED_LIBRARY, or CO_PRODUCTION.
 - **Premium Original:** ORIGINAL_SERIES / ORIGINAL_FILM / CO_PRODUCTION (CPVH ceiling 0.18).
 - **Library Filler:** LICENSED_LIBRARY (CPVH ceiling 0.05).
-- **Base Currency:** USD - the single currency all costs normalize into.
+- **Base Currency:** USD - the single currency all costs normalize into. The seeded demo uses exchange rates as of 2026-12-16 (open.er-api.com).
 - **MAPE:** Mean Absolute Percentage Error = (1/n) x sum(|(Actual-Predicted)/Actual|) x 100.
   Lower is better; drives calibration above 10%.
 - **Calibration:** auto-tuning feature weights when MAPE is high; forks a new model version.
@@ -1102,7 +1102,7 @@ CineROI complements the organisation's external greenlighting workflow. It is a
 **decision-support layer**: it models a title, shows the numbers and a verdict, and hands
 the result over. It does **not** run approvals, send-back, ERP posting or Deal Memo
 generation. Everything below is additive; the four-guardrail verdict, the seeded demo
-(15 titles, $116.9M total, 3.48x portfolio multiple, 7 GREENLIGHT / 3 NEGOTIATE HARD /
+(15 titles, $113.6M total, 3.48x portfolio multiple, 7 GREENLIGHT / 3 NEGOTIATE HARD /
 5 PASS) and all existing endpoints are unchanged.
 
 > **Illustrative, based on modeled cash flows.** Modeled IRR and Gross_Margin are

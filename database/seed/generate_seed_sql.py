@@ -348,14 +348,23 @@ MODEL_VERSION = {
 }
 
 # Dated USD normalization rates (R21.4). to_currency is always USD (base).
+# Rates are "USD per 1 native unit", 6 dp, derived as 1 / (native per USD) from
+# https://open.er-api.com/v6/latest/USD (provider update 2026-12-16 00:02 UTC:
+# INR 92.078227, EUR 0.929738, GBP 0.778859 per USD). The as-of date is the
+# provider's update date, which is also the date the demo was refreshed.
+RATES_AS_OF = "2026-12-16"
+RATES_SOURCE = "open.er-api.com (ExchangeRate-API), https://open.er-api.com/v6/latest/USD"
 EXCHANGE_RATES = [
     # (from, to, rate, rate_date)
-    ("USD", "USD", "1.00000000", "2024-01-02"),
-    ("INR", "USD", "0.01200000", "2024-01-02"),
-    ("EUR", "USD", "1.09000000", "2024-01-02"),
-    ("GBP", "USD", "1.27000000", "2024-01-02"),
+    ("USD", "USD", "1.00000000", RATES_AS_OF),
+    ("INR", "USD", "0.01086000", RATES_AS_OF),
+    ("EUR", "USD", "1.07557200", RATES_AS_OF),
+    ("GBP", "USD", "1.28392900", RATES_AS_OF),
 ]
-
+# Native currency -> USD rate used to back-fill normalized cost and drivers, so a
+# live recompute against the seeded exchange_rates rows reproduces the stored
+# scorecard. Single source of truth: EXCHANGE_RATES above.
+RATE_MAP = {frm: float(rate) for frm, _to, rate, _d in EXCHANGE_RATES}
 TITLES = [
     # label, name, asset_type, cost, currency, territories, genre, viewing_hours,
     # is_historical, cpvh, ltv, churn_pct, payback_months, recommendation
@@ -958,7 +967,8 @@ def render() -> str:
     w("")
 
     # --- exchange rates -------------------------------------------------------
-    w("-- Dated USD normalization rates (R21.4).")
+    w(f"-- Dated USD normalization rates (R21.4). Exchange rates as of {RATES_AS_OF}")
+    w(f"-- (source: {RATES_SOURCE}).")
     w("INSERT INTO exchange_rates (exchange_rate_id, from_currency, to_currency, "
       "rate, rate_date) VALUES")
     rows = []
@@ -1032,7 +1042,7 @@ def render() -> str:
     w("INSERT INTO title_versions (title_version_id, title_id, version_number, "
       "source_snapshot, is_active) VALUES")
     rows = []
-    rate_map = {"USD": 1.0, "INR": 0.012, "EUR": 1.09, "GBP": 1.27}
+    rate_map = RATE_MAP
     for t in TITLES:
         (label, name, atype, cost, cur, terrs, genre, vh, hist,
          cpvh, ltv, churn, payback, rec) = t
@@ -1172,11 +1182,11 @@ def render() -> str:
     for t in TITLES:
         (label, name, atype, cost, cur, terrs, genre, vh, hist,
          cpvh, ltv, churn, payback, rec) = t
-        # Normalized cost in USD using the seeded 2024-01-02 rate for the title's
+        # Normalized cost in USD using the seeded as-of rate for the title's
         # native currency.
-        rate_map = {"USD": 1.0, "INR": 0.012, "EUR": 1.09, "GBP": 1.27}
+        rate_map = RATE_MAP
         normalized = f"{float(cost) * rate_map[cur]:.2f}"
-        rate_label = f"rate-{cur}-USD-2024-01-02"
+        rate_label = f"rate-{cur}-USD-{RATES_AS_OF}"
         # Build a full, engine-shaped explanation with a per-guardrail `checks`
         # array so the title page renders the real breakdown (and so GET
         # /valuation never returns a `checks`-less explanation the UI must guard

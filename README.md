@@ -129,7 +129,9 @@ docker compose down -v
 The PostgreSQL data lives in the named volume `pgdata`; because the seed SQL is
 idempotent (`CREATE ... IF NOT EXISTS`, deterministic PKs with
 `ON CONFLICT DO NOTHING`), re-running `db-init` against an existing database is
-safe.
+safe. Because existing rows are never overwritten, a database seeded with older rates keeps them until you run `scripts/demo-reset` (which truncates and re-applies the seed).
+
+Exchange rates as of 2026-12-16 (source: open.er-api.com, https://open.er-api.com/v6/latest/USD): INR 0.010860, EUR 1.075572, GBP 1.283929 USD per 1 native unit. The seeded pipeline is $113,611,366.40 across 15 titles.
 
 ## Environment configuration
 

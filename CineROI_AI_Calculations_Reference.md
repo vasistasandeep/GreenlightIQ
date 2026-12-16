@@ -106,28 +106,28 @@ Before any guardrail runs, the native cost is converted to USD.
   (`EXCHANGE_RATE_UNAVAILABLE`, HTTP 422).
 - **Recorded:** the rate value, the rate date, and the `exchange_rate_id` are persisted with
   the projection so the normalization is reproducible.
-- **Worked example (Vintage Reruns):** EUR 1,200,000 x 1.09 = **$1,308,000.00**.
-- **Seeded demo rates (as of 2024-01-02):** USD->USD 1.00, INR->USD 0.012, EUR->USD 1.09,
-  GBP->USD 1.27.
+- **Worked example (Vintage Reruns):** EUR 1,200,000 x 1.075572 = **$1,290,686.40**.
+- **Seeded demo rates (exchange rates as of 2026-12-16):** USD->USD 1.00, INR->USD 0.010860,
+  EUR->USD 1.075572, GBP->USD 1.283929.
 
-### Reference exchange rates (illustrative, not used by the engine)
+### Exchange rates in use (as of 2026-12-16)
 
-Mid-market rates fetched on 2026-12-15 from open.er-api.com (`https://open.er-api.com/v6/latest/USD`, provider data last updated 2026-12-15 00:02 UTC). Values are USD per 1 unit of native currency (1 / quoted rate), rounded to 6 decimals.
+These ARE the rates the engine uses for the seeded demo. Source: open.er-api.com (`https://open.er-api.com/v6/latest/USD`), provider data last updated 2026-12-16 00:02 UTC; the as-of date is the provider's update date, which is also the date of the refresh. Values are USD per 1 unit of native currency (1 / quoted rate), rounded to 6 decimals.
 
 | Currency | Quoted per 1 USD | USD per 1 native unit |
 |----------|------------------|-----------------------|
-| INR | 92.272991 | 0.010837 |
-| EUR | 0.929898 | 1.075387 |
-| GBP | 0.777627 | 1.285964 |
+| INR | 92.078227 | 0.010860 |
+| EUR | 0.929738 | 1.075572 |
+| GBP | 0.778859 | 1.283929 |
 | USD | 1 | 1.000000 |
 
-These are for reference only. The demo engine uses the seeded 2024-01-02 rates (INR 0.012, EUR 1.09, GBP 1.27), so demo figures such as the $116,864,000 pipeline are unchanged. Using today's rates would lower INR and EUR costs (for example Monsoon Lanes INR 18,000,000 would be about $195,066 instead of $216,000, and Vintage Reruns Vol. 7 EUR 1,200,000 about $1,290,464 instead of $1,308,000).
+They replaced the earlier seeded 2024-01-02 rates (INR 0.012, EUR 1.09, GBP 1.27). The demo pipeline is now $113,611,366.40 (was $116,864,000); for example Monsoon Lanes INR 18,000,000 normalizes to $195,480.00 (was $216,000) and Vintage Reruns Vol. 7 EUR 1,200,000 to $1,290,686.40 (was $1,308,000). The seed back-fills each title's modeled drivers against these rates, so LTV-to-Cost multiples, paybacks and all verdicts are unchanged.
 
-**Loading new rates for real use.** Rates live in `exchange_rates` (`exchange_rate_id`, `from_currency`, `to_currency`, `rate`, `rate_date`; unique on from, to, date). The engine uses the row for the required date, else the latest available row. Adding a newer dated row therefore changes the valuation of every non-USD title that is recomputed or quick-evaluated afterwards.
+**Loading new rates.** Rates live in `exchange_rates` (`exchange_rate_id`, `from_currency`, `to_currency`, `rate`, `rate_date`; unique on from, to, date). The engine uses the row for the required date, else the latest available row. Adding a newer dated row therefore changes the valuation of every non-USD title that is recomputed or quick-evaluated afterwards. For the demo, change `EXCHANGE_RATES` in `database/seed/generate_seed_sql.py`, regenerate `02_seed_data.sql`, and run `scripts/demo-reset`.
 
 ```sql
 INSERT INTO exchange_rates (exchange_rate_id, from_currency, to_currency, rate, rate_date)
-VALUES (gen_random_uuid(), 'INR', 'USD', 0.01083700, DATE '2026-12-15')
+VALUES (gen_random_uuid(), 'INR', 'USD', 0.01086000, DATE '2026-12-16')
 ON CONFLICT (from_currency, to_currency, rate_date) DO UPDATE SET rate = EXCLUDED.rate;
 ```
 

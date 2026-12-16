@@ -183,6 +183,15 @@ describe("Guide Decision Companion content (R21.1-21.3)", () => {
     expect(screen.getByText(/Gate Mode defaults to BUILT_IN/)).toBeInTheDocument();
   });
 
+  it("labels the demo exchange rates with their as-of date", () => {
+    render(<GuidePage />);
+    fireEvent.click(tab("How Numbers Are Calculated"));
+    expect(screen.getByText(/1,290,686\.40/)).toBeInTheDocument();
+    expect(screen.getAllByText(/as of 2026-12-16/).length).toBeGreaterThan(0);
+    fireEvent.click(tab("Glossary"));
+    expect(screen.getByText(/INR 0\.010860, EUR 1\.075572, GBP 1\.283929/)).toBeInTheDocument();
+  });
+
   it("keeps the Presentations tab available", () => {
     render(<GuidePage />);
     expect(tab("Presentations")).toBeInTheDocument();

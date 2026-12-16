@@ -321,7 +321,7 @@ const GLOSSARY: GlossaryGroup[] = [
       { term: "Premium Original", def: "ORIGINAL_SERIES / ORIGINAL_FILM / CO_PRODUCTION. CPVH ceiling 0.18 USD." },
       { term: "Library Filler", def: "LICENSED_LIBRARY. CPVH ceiling 0.05 USD (cheaper content, stricter per-hour cap)." },
       { term: "Base Currency", def: "USD - the single currency all territorial costs are normalized into before comparison." },
-      { term: "Exchange Rate", def: "A dated native-currency-to-USD rate used to normalize cost. Missing rate = the valuation is rejected." },
+      { term: "Exchange Rate", def: "A dated native-currency-to-USD rate used to normalize cost. Missing rate = the valuation is rejected. The demo uses exchange rates as of 2026-12-16 (source: open.er-api.com): INR 0.010860, EUR 1.075572, GBP 1.283929 USD per unit." },
       { term: "License Terms", def: "A title's contract: license duration, exclusivity, windowing rules, and milestone payment schedule." },
       { term: "Windowing Rules", def: "The ordered release windows within a license (exclusive vs non-exclusive); their total cannot exceed the license duration." },
       { term: "Milestone Schedule", def: "The staged payment plan for an acquisition; drives the payback-horizon calculation." },
@@ -768,7 +768,7 @@ function CalculationsTab() {
         title="Currency normalization"
         formula="Normalized cost (USD) = native cost x exchange rate"
         rule={<>Uses the dated rate; if the exact date is missing it falls back to the latest available rate. Rounded to 2 decimals.</>}
-        worked={<>Vintage Reruns: EUR 1,200,000 x 1.09 = <span className="text-emerald-300">$1,308,000</span>.</>}
+        worked={<>Vintage Reruns: EUR 1,200,000 x 1.075572 = <span className="text-emerald-300">$1,290,686.40</span> (exchange rates as of 2026-12-16).</>}
       />
 
       <SectionHead note="The four checks. A title must clear all four for a straight GREENLIGHT.">
@@ -1030,9 +1030,9 @@ function ExamplesTab() {
         title="Vintage Reruns Vol. 7"
         subtitle="Licensed Library - EUR 1,200,000 - watched 60,000,000 hours"
         verdict="PASS"
-        cost="$1,308,000 (converted: EUR 1,200,000 x 1.09)"
+        cost="$1,290,686.40 (converted: EUR 1,200,000 x 1.075572, rates as of 2026-12-16)"
         checks={[
-          { label: "Cost per hour", plain: "$1,308,000 / 60,000,000 hours = $0.0218/hour, well under the stricter $0.05 library ceiling.", math: "$0.0218 <= $0.05", verdict: "pass" },
+          { label: "Cost per hour", plain: "$1,290,686.40 / 60,000,000 hours = $0.0215/hour, well under the stricter $0.05 library ceiling.", math: "$0.0215 <= $0.05", verdict: "pass" },
           { label: "Return on spend", plain: "Returns a strong 4.1x per dollar.", math: "4.1x >= 3.2x", verdict: "pass" },
           { label: "Keeps subscribers", plain: "Only cuts cancellations by 0.9%, below the 1.5% floor - and no price cut can change how sticky a title is.", math: "0.9% < 1.5%", verdict: "breach" },
           { label: "Pays for itself", plain: "Earns back in 8 months, well inside the window.", math: "8 <= 12", verdict: "pass" },

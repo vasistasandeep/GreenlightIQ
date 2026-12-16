@@ -40,6 +40,8 @@ flowchart LR
 | **Churn Mitigation** | Monthly churn reduction | >= 1.5% |
 | **Payback Horizon** | Months to positive margin | 9-12 months |
 
+Costs are normalized to USD first. Exchange rates as of 2026-12-16 (source: open.er-api.com): INR 0.010860, EUR 1.075572, GBP 1.283929 USD per 1 native unit.
+
 Zero breaches -> GREENLIGHT. All breaches fixable by renegotiating cost ->
 NEGOTIATE HARD. Any unfixable breach -> PASS. Every verdict ships with a
 structured explanation (computed vs threshold, shortfall, dominant factor).

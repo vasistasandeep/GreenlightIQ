@@ -28,6 +28,8 @@ Open and leave ready:
 1. **Executive Command Dashboard** (`/dashboard`) - KPI cards (pipeline
    valuation, avg LTV-to-Cost, risk exposure, model accuracy) and the sortable
    asset grid with GREENLIGHT / NEGOTIATE HARD / PASS badges. Click a row.
+   On a freshly seeded demo: 15 titles, $113.6M pipeline, 3.48x average LTV-to-Cost,
+   7 / 3 / 5 verdicts. Exchange rates as of 2026-12-16 (source: open.er-api.com, https://open.er-api.com/v6/latest/USD): INR 0.010860, EUR 1.075572, GBP 1.283929 USD per 1 native unit.
 2. **Title Evaluation** (`/titles/[id]`) - metadata radar, financial accordion
    (CPVH ceiling checks, churn curves, payback timeline), negotiation leverage,
    and the explanation panel showing computed-vs-threshold and the dominant

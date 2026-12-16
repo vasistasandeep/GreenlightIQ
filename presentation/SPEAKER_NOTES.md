@@ -24,7 +24,7 @@ These match what a freshly started demo shows on the dashboard.
 | Figure | Value |
 |---|---|
 | Titles in the pipeline | 15 |
-| Active pipeline value | $116.9M (shown as $117M on the slides) |
+| Active pipeline value | $113.6M (shown as $114M on the slides; exchange rates as of 2026-12-16) |
 | Average LTV-to-Cost | 3.48x |
 | GREENLIGHT / NEGOTIATE HARD / PASS | 7 / 3 / 5 |
 | The Ledger (verdict-machine title) | $9.5M asking: CPVH 0.2375 vs 0.18, LTV-to-Cost 2.90x vs 3.2x, churn 1.60% vs 1.5%, payback 15 vs 12 months |
@@ -47,7 +47,7 @@ If the dashboard shows different numbers (for example after you evaluate extra t
 4. Four checks - click each. Punchline: three are about price, one is the title itself.
 5. **Verdict Machine** - DRAG THE PRICE. Let them play.
 6. Explainable AI - the trust pillars (consistent / explainable / auditable / reproducible).
-7. The demo at a glance - stat cards count up (15 titles / $117M / 3.48x / 7-3-5).
+7. The demo at a glance - stat cards count up (15 titles / $114M / 3.48x / 7-3-5).
 8. What-If - the negotiation-room sandbox; click the three cards.
 9. Keeps itself honest - backtest, recalibrate, govern.
 10. The learning layer, measured - WAPE 0.99 -> 0.39, MAPE 99% -> 33%, false greenlights stay at 0. Be upfront: a synthetic open-data proxy dataset, and the fitted version is left inactive by default. The point: the learning layer helps but never becomes the gate.
