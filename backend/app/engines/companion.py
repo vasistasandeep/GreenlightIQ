@@ -36,7 +36,7 @@ import dataclasses
 import uuid
 from dataclasses import dataclass, field
 from datetime import UTC, date, datetime
-from decimal import Decimal
+from decimal import ROUND_FLOOR, Decimal
 from typing import Any, Literal
 
 from app.core.errors import ExchangeRateUnavailableError, TitleNotFoundError
@@ -456,6 +456,10 @@ async def _routing_preview(
         source = "EXCHANGE_RATES"
     inr = usd_to_inr(cost_usd, rate)
     tier = resolve_tier(inr, config.routing_tiers)
+    # Report to 2 dp, rounded down so the shown amount can never sit in a
+    # different tier than the one resolved on the unrounded value (tier bounds
+    # are whole rupees). Also avoids the exponent form ("5.0E+7") on the wire.
+    inr = inr.quantize(Decimal("0.01"), rounding=ROUND_FLOOR)
     return RoutingPreview(
         tier=tier, inr_amount=inr, rate=rate, rate_date=used_date, rate_source=source
     )

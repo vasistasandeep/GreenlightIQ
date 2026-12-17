@@ -113,6 +113,10 @@ MAX_ACQUISITION_COST = Decimal("999999999999.99")
 #: the minimum supported set; USD is the base currency.
 DEFAULT_NATIVE_CURRENCY = "USD"
 
+#: Native currencies a record may carry (matches the quick-evaluate / integration
+#: surfaces and the seeded ``exchange_rates``).
+SUPPORTED_NATIVE_CURRENCIES = ("USD", "INR", "EUR", "GBP")
+
 _JOB_TYPE_INGEST = "INGEST"
 _JOB_STATUS_COMPLETED = "COMPLETED"
 
@@ -525,6 +529,17 @@ class IngestionService:
                 reason=(
                     f"asset_type {asset_type!r} is not one of "
                     f"{', '.join(sorted(ASSET_TYPE_SET))}."
+                ),
+            )
+
+        currency = record.get_str("native_currency")
+        if currency is not None and currency.upper() not in SUPPORTED_NATIVE_CURRENCIES:
+            return RejectionDetail(
+                row_index=record.row_index,
+                field="native_currency",
+                reason=(
+                    f"native_currency {currency!r} is not one of "
+                    f"{', '.join(SUPPORTED_NATIVE_CURRENCIES)}."
                 ),
             )
 
